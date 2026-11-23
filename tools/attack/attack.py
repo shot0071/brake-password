@@ -43,6 +43,14 @@ class TcpTransport:
         t1 = time.perf_counter()
         return resp.decode(errors="replace").strip(), (t1 - t0)
 
+    def send(self, line):
+        """Send a raw command line (e.g. a MODE switch); no reply is read here."""
+        self.f.write(f"{line}\n".encode())
+
+    def recv_line(self):
+        """Read and return one line (used to discard a command's reply)."""
+        return self.f.readline()
+
     def close(self):
         try:
             self.f.close(); self.sock.close()
@@ -65,6 +73,14 @@ class SerialTransport:
         resp = self.ser.readline()      # reads up to the first OK/NO line
         t1 = time.perf_counter()
         return resp.decode(errors="replace").strip(), (t1 - t0)
+
+    def send(self, line):
+        """Send a raw command line (e.g. a MODE switch); no reply is read here."""
+        self.ser.write(f"{line}\n".encode())
+
+    def recv_line(self):
+        """Read and return one line (used to discard a command's reply)."""
+        return self.ser.readline()
 
     def close(self):
         try:
@@ -195,6 +211,8 @@ def main():
     pr.add_argument("--digits", default="0123456789")
     pr.add_argument("--samples", type=int, default=15)
     pr.add_argument("--filler", default="0")
+    pr.add_argument("--mode", choices=["vuln", "safe"], default=None,
+                    help="switch the board's mode first (vuln=leaky, safe=hardened)")
 
     pm = sub.add_parser("measure", help="collect timing samples into a CSV")
     pm.add_argument("--length", type=int, default=4)
@@ -203,9 +221,18 @@ def main():
     pm.add_argument("--filler", default="0")
     pm.add_argument("--secret", default=None,
                     help="the correct PIN; required for the hardened firmware")
+    pm.add_argument("--mode", choices=["vuln", "safe"], default=None,
+                    help="switch the board's mode first (vuln=leaky, safe=hardened)")
 
     args = ap.parse_args()
     dev = open_target(args.target)
+    # Opening the serial port resets the ESP32 back to its default (vulnerable)
+    # mode, so set the requested mode first, before any TRY. The confirmation
+    # line ("MODE: ...") is discarded so it is not mistaken for an answer.
+    if args.mode:
+        dev.send("MODE VULN" if args.mode == "vuln" else "MODE SAFE")
+        time.sleep(0.2)
+        dev.recv_line()
     try:
         if args.cmd == "recover":
             recover(dev, args.length, args.digits, args.samples, args.filler)

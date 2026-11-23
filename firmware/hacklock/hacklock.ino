@@ -1,14 +1,17 @@
 // ============================================================
 //  HackLock - ESP32 keypad lock (teaching firmware)
 //
-//  One sketch, two behaviours, selected by the VULNERABLE switch:
-//    VULNERABLE 1 -> "learning" firmware: the PIN check exits on the
+//  One sketch, two behaviours, chosen at RUNTIME by the `vulnerable` flag
+//  (no re-flash needed to switch):
+//    vulnerable = true  -> "learning" firmware: the PIN check exits on the
 //                    first wrong digit and spends extra time on every
 //                    correct one, so the response time leaks how many
 //                    leading digits were right (a timing side channel).
-//    VULNERABLE 0 -> "hardened" firmware: the PIN is compared in
+//    vulnerable = false -> "hardened" firmware: the PIN is compared in
 //                    constant time and every answer takes the same
 //                    fixed time, so nothing leaks.
+//  Switch live with keypad 'A' (vulnerable) / 'B' (hardened), or the Serial
+//  commands "MODE VULN" / "MODE SAFE". The board boots in vulnerable mode.
 //
 //  PIN entry:
 //    - from the keypad: 4 digits, then '#' to confirm ('*' clears);
@@ -24,7 +27,9 @@
 #include <ESP32Servo.h>
 
 // ----------------------- CONFIG -----------------------
-#define VULNERABLE 1                 // 1 = leaky (learning), 0 = constant-time (hardened)
+// Mode is a RUNTIME switch now (no re-flash to change it). Boots vulnerable;
+// switch with keypad 'A'/'B' or Serial "MODE VULN" / "MODE SAFE".
+bool vulnerable = true;              // true = leaky (learning), false = constant-time (hardened)
 
 const char*    SECRET  = "1379";     // test PIN (change freely)
 const int      PIN_LEN = 4;          // PIN length
@@ -60,21 +65,21 @@ int  entryLen = 0;
 
 // ----------------------- PIN CHECK --------------------
 bool checkPin(const char* input) {
-#if VULNERABLE
-  // UNSAFE on purpose: early exit + extra time per correct digit.
-  // Response time grows with the number of correct leading digits.
-  for (int i = 0; i < PIN_LEN; i++) {
-    if (input[i] != SECRET[i]) return false;   // early exit reveals timing
-    delayMicroseconds(LEAK_US);                // each correct digit costs +LEAK_US
+  if (vulnerable) {
+    // UNSAFE on purpose: early exit + extra time per correct digit.
+    // Response time grows with the number of correct leading digits.
+    for (int i = 0; i < PIN_LEN; i++) {
+      if (input[i] != SECRET[i]) return false;   // early exit reveals timing
+      delayMicroseconds(LEAK_US);                // each correct digit costs +LEAK_US
+    }
+    return true;
+  } else {
+    // SAFE: compare the whole PIN, no early exit, no data-dependent time.
+    volatile uint8_t diff = 0;
+    for (int i = 0; i < PIN_LEN; i++)
+      diff |= (uint8_t)(input[i] ^ SECRET[i]);
+    return diff == 0;
   }
-  return true;
-#else
-  // SAFE: compare the whole PIN, no early exit, no data-dependent time.
-  volatile uint8_t diff = 0;
-  for (int i = 0; i < PIN_LEN; i++)
-    diff |= (uint8_t)(input[i] ^ SECRET[i]);
-  return diff == 0;
-#endif
 }
 
 // ----------------------- OUTPUTS ----------------------
@@ -123,9 +128,9 @@ void handleAttempt(const char* candidate) {
   uint32_t t0 = micros();                         // measure the PIN-check itself
   bool ok = lenOk && checkPin(candidate);
   uint32_t dt = (uint32_t)(micros() - t0);        // PIN-check duration, microseconds
-#if !VULNERABLE
-  while ((uint32_t)(micros() - t0) < RESP_US) { /* constant duration */ }
-#endif
+  if (!vulnerable) {
+    while ((uint32_t)(micros() - t0) < RESP_US) { /* constant duration */ }
+  }
   if (ok) openLock(); else denyLock();
   // Extra, easy-to-parse summary after OK/NO (one line, "RESULT <OK|NO> <us>").
   // The OK/NO line above is left untouched, so attack.py and live.py are unaffected.
@@ -133,6 +138,16 @@ void handleAttempt(const char* candidate) {
   Serial.print(ok ? "OK" : "NO");
   Serial.print(' ');
   Serial.println(dt);
+}
+
+// ----------------------- MODE SWITCH ------------------
+void printMode() {
+  Serial.println(vulnerable ? "MODE: VULNERABLE" : "MODE: HARDENED");
+}
+
+void setMode(bool vuln) {
+  vulnerable = vuln;
+  printMode();                         // confirm the (new) mode on Serial
 }
 
 // ----------------------- SETUP / LOOP -----------------
@@ -147,13 +162,9 @@ void setup() {
   lockServo.write(0);
 
   Serial.println("HackLock ready.");
-#if VULNERABLE
-  Serial.println("Mode: VULNERABLE (timing leak enabled)");
-#else
-  Serial.println("Mode: HARDENED (constant-time)");
-#endif
-  Serial.println("Keypad: 4 digits then '#'  (* = clear)");
-  Serial.println("Serial: TRY 1234");
+  printMode();                         // announce the current (boot) mode
+  Serial.println("Keypad: 4 digits then '#'  (* = clear, A = vulnerable, B = hardened)");
+  Serial.println("Serial: TRY 1234  |  MODE VULN  |  MODE SAFE");
 }
 
 void loop() {
@@ -169,6 +180,10 @@ void loop() {
     } else if (k == '*') {               // clear
       entryLen = 0;
       Serial.println("cleared");
+    } else if (k == 'A') {               // switch to vulnerable mode live
+      setMode(true);
+    } else if (k == 'B') {               // switch to hardened mode live
+      setMode(false);
     } else if (entryLen < 15) {
       entry[entryLen++] = k;
       Serial.print("*");                 // mask the typed digit
@@ -183,6 +198,10 @@ void loop() {
       String pin = line.substring(4);
       pin.trim();
       handleAttempt(pin.c_str());
+    } else if (line == "MODE VULN") {    // switch to vulnerable mode live
+      setMode(true);
+    } else if (line == "MODE SAFE") {    // switch to hardened mode live
+      setMode(false);
     }
   }
 }
