@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="HackLock is an ESP32 keypad lock that leaks its PIN through its response time. This page has a 3D model, lid and servo physics, a simulated timing attack and a short course.">
+<title>HackLock 3D</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="css/hacklock.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-in">
+    <a class="brand" href="#/bench" aria-label="HackLock, back to the bench"><img src="img/hacklock-icon.png" alt="" width="36" height="36"><span>Hack<i>Lock</i></span></a>
+    <nav class="views" aria-label="Views">
+      <a href="#/bench" data-route="bench">Bench</a>
+      <a href="#/leak" data-route="leak">The leak</a>
+      <a href="#/attack" data-route="attack">Attack</a>
+      <a href="#/scale" data-route="scale">Real scale</a>
+      <a href="#/parts" data-route="parts">Parts</a>
+      <a href="#/learn" data-route="learn">Learn</a>
+    </nav>
+    <div class="seg fwseg" role="group" aria-label="Firmware version">
+      <button data-fw="learning" aria-pressed="true">Learning</button>
+      <button data-fw="hardened" aria-pressed="false">Hardened</button>
+    </div>
+  </div>
+</header>
+
+<!-- the single 3D viewer. app.js moves it into the slot of the active view -->
+<div id="viewerHome" hidden>
+  <div class="viewer" id="viewer">
+    <div class="load" id="load">Loading the 3D model…</div>
+    <div class="hud"><span id="hudLid" aria-hidden="true">lid 0°</span><span id="hudState" hidden></span><button class="hudbtn" id="hudPanel" hidden>See the forces on the lid</button></div>
+    <div class="hint3d" aria-hidden="true"><span class="wide">Drag to look around. Click a key to press it, drag the lid to push it, click a part to zoom in.</span><span class="narrow">Drag to look around. Tap a key to press it.</span></div>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- ============================== BENCH ============================== -->
+<section class="view" id="v-bench" data-view="bench" aria-labelledby="h-bench" hidden>
+  <div class="wrap">
+    <div class="vhead">
+      <h1 id="h-bench">The bench</h1>
+      <p class="lede">This is the HackLock box as we designed it. An ESP32 reads the keypad, checks the PIN and turns a servo that lifts the lid. Type a PIN on the 3D keypad, on the keypad panel or on your keyboard. Start with <code>0000#</code>, which is wrong, and then try <code>1379#</code>. We built it to attack our own device in class and nothing else.</p>
+    </div>
+    <div class="bench" id="bench">
+      <div class="b-view">
+        <div class="vslot" data-slot="bench"></div>
+        <div class="bar">
+          <span class="lbl">Enclosure</span>
+          <div class="seg" role="group" aria-label="Enclosure">
+            <button data-box="solid" aria-pressed="false">Solid</button>
+            <button data-box="glass" aria-pressed="true">Glass</button>
+            <button data-box="hidden" aria-pressed="false">Hidden</button>
+          </div>
+          <label><input type="checkbox" class="wiresOn" checked> Wires</label>
+          <label class="rng">Explode <input type="range" class="explode" min="0" max="100" value="0" aria-label="Pull the parts apart"><output class="explodeV">0%</output></label>
+          <button class="btn" data-act="resetView">Reset view</button>
+          <button class="btn go" id="panelBtn" aria-expanded="false" aria-controls="lidPanel">Lid and servo physics</button>
+        </div>
+      </div>
+
+      <aside class="card lidpanel" id="lidPanel" hidden aria-labelledby="h-lid">
+        <div class="phead"><h2 id="h-lid">Lid and servo physics <span class="tag sim">SIM</span><span class="tag est">EST</span></h2><button class="x" id="panelX" aria-label="Close the physics panel">×</button></div>
+        <p class="note">We model the lid as a stiff plate that turns on the hinge. The SG90 servo pushes it towards the angle it was told, up to the most torque it can give. Drag the lid in 3D or use the hand slider to fight it.</p>
+        <div class="readout three">
+          <div class="fig cy" id="rAng">0°<small>lid angle</small></div>
+          <div class="fig am" id="rTm">0<small>servo torque, N·cm</small></div>
+          <div class="fig" id="rTg">0<small>gravity torque, N·cm</small></div>
+          <div class="fig" id="rTh">0<small>hand torque, N·cm</small></div>
+          <div class="fig" id="rF">0<small>hand force, N</small></div>
+          <div class="fig" id="rI">0<small>servo current, mA</small></div>
+        </div>
+        <div class="status" id="servoStatus" role="status">The lid is closed and resting on the rim.</div>
+        <canvas class="plot" id="cTorque" height="190" role="img" aria-label="Torque against lid angle"></canvas>
+        <div class="legend"><span><i style="background:#9aa7b4"></i>gravity on the lid</span><span><i style="background:#f5b942"></i>servo limit</span><span><i style="background:#ff5a5a"></i>hand</span></div>
+        <canvas class="plot" id="cTrace" height="140" role="img" aria-label="Lid angle and servo torque over the last 4 seconds"></canvas>
+        <div class="legend"><span><i style="background:#00d4f5"></i>angle</span><span><i class="d" style="color:#00d4f5"></i>commanded angle</span><span><i style="background:#f5b942"></i>servo torque</span><span><i style="background:#ff5a5a"></i>hand</span></div>
+        <div class="ctls">
+          <div class="row"><button class="btn go" data-act="openSeq">Open the lid as on 1379#</button></div>
+          <div class="ctl"><div class="lab"><label for="cmd">Servo angle</label><output id="cmdV">0°</output></div><input type="range" id="cmd" min="0" max="120" value="0"></div>
+          <div class="ctl"><div class="lab"><label for="push">Hand pushing on the lid (positive opens it)</label><output id="pushV">0 N·cm</output></div><input type="range" id="push" min="-30" max="30" step="0.5" value="0"></div>
+          <div class="ctl"><div class="lab"><label for="mass">Lid mass <span class="tag est">EST</span></label><output id="massV">–</output></div><input type="range" id="mass" min="30" max="110" value="66"></div>
+        </div>
+        <details class="eng"><summary>The model and its numbers, for engineers</summary>
+          <div class="dbody">
+            <p>The SG90 figures come from its datasheet. At 4.8 V it gives 1.8 kg·cm (17.7 N·cm) at stall and turns 60° in 0.1 s. The drive is proportional. Beyond 8° of error it pushes with full torque, closer in it pushes less, and its torque drops as it speeds up, like any DC motor. Outside torque turns the gears backwards once it beats the stall torque plus about 0.8 N·cm of gear friction. The 650 mA stall current, the friction, the 8° band and the motor inertia are our estimates.</p>
+            <p>The lid is a 175 × 105 × 3 mm PLA plate with a lip and hinge parts, about 59 cm³. Solid PLA would weigh about 73 g, and the default assumes 90 % fill. Its centre of mass sits 56.5 mm in front of the hinge, so gravity holds the closed lid shut with about 3.7 N·cm. The firmware calls <code>write(90)</code> and, 1500 ms later, <code>write(0)</code> without blocking.</p>
+          </div>
+        </details>
+        <details class="adv" id="powerBox"><summary>Power supply (advanced, illustrative)</summary>
+          <div class="dbody">
+            <p class="note">This shows why the ESP32 can reset when the servo starts. One resistance stands in for the USB cable, the connectors and the board input. It is an illustration with estimated values. We did not measure any of it.</p>
+            <div class="seg" role="group" aria-label="Servo supply">
+              <button data-sup="vin" aria-pressed="true">Servo on the ESP32 5 V pin</button>
+              <button data-sup="sep" aria-pressed="false">Separate 5 V supply</button>
+            </div>
+            <div class="ctl"><div class="lab"><label for="rpath">Resistance of the supply path</label><output id="rpathV">0.60 Ω</output></div><input type="range" id="rpath" min="0.2" max="4" step="0.05" value="0.6"></div>
+            <canvas class="plot" id="cRail" height="160" role="img" aria-label="5 volt pin, 3.3 volt rail and servo current over the last 4 seconds"></canvas>
+            <div class="legend"><span><i style="background:#3ddc84"></i>5 V pin</span><span><i style="background:#00d4f5"></i>3.3 V rail</span><span><i style="background:#f5b942"></i>servo current</span><span><i style="background:#ff5a5a"></i>brown-out threshold</span></div>
+            <div class="readout three">
+              <div class="fig" id="rV5">5.00<small>5 V pin, lowest in 4 s</small></div>
+              <div class="fig" id="rV3">3.30<small>3.3 V rail, lowest</small></div>
+              <div class="fig" id="rRst">0<small>brown-out resets</small></div>
+            </div>
+            <div class="status" id="powerStatus" role="status">The rail is fine.</div>
+            <p class="note">How the numbers are made:</p>
+            <ul class="note mlist">
+              <li>5 V pin = 5.0 V − R × (ESP32 70 mA + LED 6 mA + servo current), smoothed over about 1 ms.</li>
+              <li>3.3 V rail = the 5 V pin minus 1.1 V of regulator dropout, capped at 3.3 V.</li>
+              <li>The chip resets when the 3.3 V rail stays under 2.43 V for 2 ms, and it takes 400 ms to boot again.</li>
+            </ul>
+            <p class="note">To see a reset, set R to about 3 Ω and open the lid. Then switch to a separate supply.</p>
+          </div>
+        </details>
+      </aside>
+
+      <div class="b-side">
+        <div class="card">
+          <h3>Keypad <span class="tag sim">SIM</span></h3>
+          <div class="lcd" id="lcd"><span id="entry">&nbsp;</span><small id="lcdHint">PIN 1379</small></div>
+          <div class="pad" id="pad"></div>
+          <div class="readout">
+            <div class="fig lastT">–<small>last response time</small></div>
+            <div class="fig lastR">–<small>last answer</small></div>
+          </div>
+          <p class="note">You can also type. Enter works as # and Esc as *.</p>
+        </div>
+        <div class="card">
+          <h3>Serial monitor at 115200 baud <span class="tag sim">SIM</span></h3>
+          <div class="log" id="log" role="log" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <nav class="pager" aria-label="Other views"></nav>
+  </div>
+</section>
+
+<!-- ============================== THE LEAK ============================== -->
+<section class="view" id="v-leak" data-view="leak" aria-labelledby="h-leak" hidden>
+  <div class="wrap">
+    <div class="vhead">
+      <h1 id="h-leak">The leak</h1>
+      <p class="lede">Each hump below is a pile of answers to one guess. <code>0000</code> has no correct digits, <code>1000</code> has one, <code>1300</code> has two and <code>1370</code> has three. The further right a hump sits, the slower the lock answered. When the humps sit apart, the response time tells an attacker how many digits were right.</p>
+      <p class="lede">Try moving "How noisy the connection is" to the right until the humps merge. Then raise "How many times each guess is repeated" and watch the short ticks under the axis bunch up again. Switch to the hardened firmware in the top bar and the humps collapse into one.</p>
+    </div>
+
+    <div class="keyidea" aria-label="What changes the leak">
+      <div class="ki"><svg class="kisvg" data-ki="amp" viewBox="0 0 200 70" aria-hidden="true"></svg><b>The 1.5 ms pause makes the leak <em>easier</em> to see.</b><span>We added it on purpose. It pushes the humps far apart so a class can see them.</span></div>
+      <div class="ki"><svg class="kisvg" data-ki="noise" viewBox="0 0 200 70" aria-hidden="true"></svg><b>Noise makes it <em>harder</em>.</b><span>USB never answers in exactly the same time, so each hump spreads out until they overlap.</span></div>
+      <div class="ki"><svg class="kisvg" data-ki="flat" viewBox="0 0 200 70" aria-hidden="true"></svg><b>The hardened firmware <em>removes</em> the difference.</b><span>Every answer takes the same 8 ms, so the four humps land on top of each other.</span></div>
+    </div>
+    <p class="analogy">Picture a teacher who checks your four-digit answer one digit at a time and stops at the first mistake. If you time how long they look at your paper, you know how many digits you got right. Our teacher also pauses on every right digit. That pause is the 1.5 ms, and it is long enough to hear even in a noisy classroom, which is the USB noise here. The hardened teacher looks at every paper for exactly 8 ms.</p>
+
+    <div class="tgrid">
+      <div class="card ctls" data-controls="full"></div>
+      <div class="card">
+        <div class="row between"><h2 class="h3" id="histTitle">Response times</h2>
+          <div class="seg" role="group" aria-label="Data source"><button data-src="sim" aria-pressed="true">Simulated</button><button data-src="meas" aria-pressed="false">Measured on the board</button></div></div>
+        <canvas class="plot" id="cHist" height="340" role="img" aria-label="Histogram of response times for 0 to 3 correct digits"></canvas>
+        <div class="legend" id="histLegend"></div>
+        <p class="saw" id="leakSaw" aria-live="polite"></p>
+        <p class="note" id="histNote"></p>
+        <div class="row"><button class="btn" id="resample">Draw new samples</button></div>
+        <h3 style="margin-top:18px">How often does one attack step pick the right digit? <span class="tag sim">SIM</span></h3>
+        <div class="estbox" id="estBox"></div>
+        <p class="note">For each way of averaging we simulate 300 attack steps with the settings on the left. Each step has nine wrong guesses and one right one, and keeps the slowest. "Whole PIN" is that chance to the fourth power.</p>
+      </div>
+    </div>
+
+    <details class="eng"><summary>The model and the board measurements, for engineers</summary>
+      <div class="dbody">
+        <p>For k correct leading digits the learning firmware answers after <code>t = 2.9 ms + 1.5 ms · k + N(0, σ²)</code>. The hardened one answers after <code>t = 2.9 ms + 8 ms + N(0, σ²)</code>. With the hiccup probability we add an exponential delay with a 4 ms mean. The 2.9 ms is the round trip we measured, the median of <code>0000</code> on the board (2921 µs).</p>
+        <p>Board medians from measurements/RESULTS.md, 20 samples each, for k = 0 to 3. Learning firmware 2921, 4066, 5928 and 7062 µs. Hardened firmware 10 788, 10 793, 10 377 and 10 345 µs. With the full PIN both jump to about 39 ms. That jump comes from the servo and LED switching on. It is not part of the leak, so the histogram leaves it out.</p>
+        <p>The median of N Gaussian samples has a standard error of about 1.25 σ / √N. With σ = 0.3 ms and N = 15 that is about 0.1 ms, far below the 1.5 ms step. This is why the attack works so reliably with the defaults.</p>
+      </div>
+    </details>
+    <nav class="pager" aria-label="Other views"></nav>
+  </div>
+</section>
+
+<!-- ============================== ATTACK ============================== -->
+<section class="view" id="v-attack" data-view="attack" aria-labelledby="h-attack" hidden>
+  <div class="wrap">
+    <div class="vhead">
+      <h1 id="h-attack">The attack</h1>
+      <p class="lede">The attacker tries <code>0000</code>, <code>1000</code> and so on up to <code>9000</code>. The digit that answers slowest is probably right, so they keep it and move to the next position. That takes at most 40 guesses instead of 10 000 PINs.</p>
+      <p class="truth">This page does not run our Python script. It runs a JavaScript copy of the same digit-by-digit method from <code>tools/attack/attack.py recover</code>, on simulated response times, with no board involved. <span class="tag sim">SIM</span></p>
+    </div>
+    <div class="agrid">
+      <div class="card">
+        <div class="row between"><h2 class="h3">Settings for this attack</h2><span class="fwnow" aria-live="polite"></span></div>
+        <div class="ctls" data-controls="compact"></div>
+        <p class="saw" id="attackSaw" aria-live="polite"></p>
+      </div>
+      <div class="card">
+        <div class="guess" id="guess" aria-live="polite">_ _ _ _</div>
+        <div class="verdict" id="verdict" role="status">Ready. Run the attack on the current firmware.</div>
+        <div class="row"><button class="btn go" id="run">Run the attack</button><button class="btn" id="stop" disabled>Stop</button><button class="btn" id="rep">Repeat 20 times without animation</button></div>
+        <p class="note" id="repOut" aria-live="polite"></p>
+        <h3 style="margin-top:16px">What you just saw</h3>
+        <p class="saw" id="attackExplain" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="charts" id="charts"></div>
+    <p class="note" id="chartNote">Each bar is the averaged response time for one candidate digit. All four charts use the same 0 to 14 ms scale. The cyan bar is the digit the attack keeps.</p>
+
+    <div class="two" style="margin-top:22px">
+      <div class="card">
+        <h2 class="h3">Run the real attack</h2>
+        <p class="note" style="margin-top:0">These commands come from docs/USAGE.md. Without hardware, start the emulator in one terminal and the attack in another.</p>
+<pre class="cmd"><code>cd tools/emulator
+python emulator.py --mode vulnerable        # terminal 1
+
+cd tools/attack
+python attack.py --target tcp:127.0.0.1:5555 recover --length 4</code></pre>
+        <p class="note">On the board, close the Arduino Serial Monitor first and use your own port.</p>
+<pre class="cmd"><code>pip install -r requirements.txt
+python attack.py --target serial:COM5:115200 recover --length 4
+python attack.py --target serial:/dev/ttyUSB0:115200 recover --length 4</code></pre>
+        <p class="note">By default it sends each candidate 15 times and ranks them by the median. Add <code>--samples 30</code> after <code>recover</code> for more.</p>
+      </div>
+      <div class="card">
+        <h2 class="h3">How the real script decides</h2>
+        <p class="note" style="margin-top:0">The Python tool times each <code>TRY</code> line on the laptop with <code>time.perf_counter()</code>. For every candidate digit it takes the median of the repeats and keeps the slowest. At the end it sends the recovered PIN once and prints whether the lock said OK.</p>
+        <details class="eng" open><summary>The algorithm, for engineers</summary>
+          <div class="dbody">
+            <p>In <code>recover()</code> each candidate is the known prefix, then the digit d, then "0" padding. <code>timed_median(dev, candidate, samples)</code> gives one number per digit. The digits are sorted slowest first, the top one is kept and its margin over the runner-up is printed. At the end the script sends <code>TRY</code> with the result once.</p>
+            <p>On the real board (measurements/run-recover.log) the margins were 1.15, 1.86 and 1.38 ms for positions 1 to 3. Position 4 jumped by 31 ms because the complete PIN starts the servo and the LED, and that delays the USB answer.</p>
+            <p>This page runs the same loop on simulated times. You can switch the averaging to compare the median with a fastest-half mean or a plain mean.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+    <nav class="pager" aria-label="Other views"></nav>
+  </div>
+</section>
+
+<!-- ============================== REAL SCALE ============================== -->
+<section class="view" id="v-scale" data-view="scale" aria-labelledby="h-scale" hidden>
+  <div class="wrap">
+    <div class="vhead">
+      <h1 id="h-scale">Why we made the leak bigger</h1>
+      <p class="lede">Without our 1.5 ms pause, a correct digit would make the ESP32 slower by only tens of billionths of a second. That is our estimate. The USB connection wobbles by a few tenths of a millisecond, about ten thousand times more. Here are those numbers side by side.</p>
+    </div>
+    <p class="analogy">Seeing the unamplified leak over USB would be like measuring a sheet of paper (0.1 mm thick) with a tape measure that slips by about a metre every time. You would need an enormous number of measurements. The 1.5 ms pause turns the sheet of paper into a brick.</p>
+    <div class="card">
+      <h2 class="h3">From one CPU cycle to the USB round trip <span class="small mute">(log scale, each step is ten times more)</span></h2>
+      <div class="scale" id="scale"></div>
+      <p class="saw" id="honestCalc"></p>
+      <details class="eng"><summary>The estimate, for engineers</summary>
+        <div class="dbody">
+          <p>Two candidates can be told apart once the difference of their means is about three standard errors, so N ≈ 18 (σ / Δ)². Here Δ is what one correct digit adds without the pause. We estimate 5 to 10 cycles at 240 MHz, which is 21 to 42 ns, and use the middle, 31 ns. σ is the noise setting from The leak (0.3 ms by default). Each request takes 2.9 ms, the measured round trip. This ignores hiccups, so the real number would be higher still.</p>
+        </div>
+      </details>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div class="card">
+        <h2 class="h3">Measuring on the chip itself</h2>
+        <p class="note" style="margin-top:0">After each answer the current firmware prints <code>RESULT &lt;OK|NO&gt; &lt;µs&gt;</code>. That number is how long the PIN check took, measured with <code>micros()</code> on the ESP32 itself, so USB noise does not touch it. <code>tools/attack/monitor.py</code> draws it as a bar. On the learning firmware it reads 0, 1500, 3000 or 4500 µs.</p>
+        <p class="note"><code>micros()</code> only counts whole microseconds, so the unamplified difference of a few nanoseconds would still read 0. A cycle-counter mode with <code>ESP.getCycleCount()</code> is planned. The values below are our estimates of what it would show. <span class="tag est">EST</span></p>
+        <table class="cyc" id="cycTab"></table>
+      </div>
+      <div class="card">
+        <h2 class="h3">What the hardened firmware changes</h2>
+        <p class="note" style="margin-top:0">It compares all four digits without stopping early, so the compare always costs the same. Then it waits until 8000 µs have passed since the check started. Every answer leaves the board at the same moment, whatever you typed. On the board this gave 10.3 to 10.8 ms for 0 to 3 correct digits, with no pattern. <span class="tag meas">MEAS</span></p>
+        <p class="note">It does not limit attempts. Trying all 10 000 PINs at about 10.8 ms each takes 2 minutes at most.</p>
+      </div>
+    </div>
+    <nav class="pager" aria-label="Other views"></nav>
+  </div>
+</section>
+
+<!-- ============================== PARTS ============================== -->
+<section class="view" id="v-parts" data-view="parts" aria-labelledby="h-parts" hidden>
+  <div class="wrap">
+    <div class="vhead">
+      <h1 id="h-parts">Parts and wiring</h1>
+      <p class="lede">Click a part and the camera flies to it. The shapes come from our OpenSCAD files. Sizes marked as estimates there still need checking with calipers. Where the wires sit on the breadboard is our guess and not copied from the real board. <span class="tag asm">ASSUMED</span></p>
+    </div>
+    <div class="partsgrid">
+      <div class="vslot short" data-slot="parts"></div>
+      <div class="parts" id="partList"></div>
+    </div>
+    <div class="scroll"><table class="w"><thead><tr><th>Wire</th><th>Group</th></tr></thead><tbody id="wtab"></tbody></table></div>
+    <nav class="pager" aria-label="Other views"></nav>
+  </div>
+</section>
+
+<!-- ============================== LEARN ============================== -->
+<section class="view" id="v-learn" data-view="learn" aria-labelledby="h-learn" hidden>
+  <div class="wrap">
+    <div class="vhead">
+      <h1 id="h-learn">Learn</h1>
+      <p class="lede">A short course through the project, one part at a time. Each chapter says what you will learn, explains it, gives you something to do in the 3D model and ends with two questions. This browser remembers how far you got.</p>
+      <div class="progress"><div class="pbar"><span id="pfill"></span></div><span id="ptext">0 of 9 chapters done</span><button class="btn small" id="preset">Start again</button></div>
+    </div>
+    <div class="learn">
+      <nav class="toc" id="toc" aria-label="Chapters"></nav>
+      <article class="lesson" id="lesson" tabindex="-1"></article>
+      <div class="lview"><div class="vslot" data-slot="learn"></div><div class="lres"><span class="fig lastT">–<small>last response time <span class="tag sim">SIM</span></small></span><span class="fig lastR">–<small>last answer</small></span></div></div>
+    </div>
+    <nav class="pager" aria-label="Other views"></nav>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>HackLock is a course project for STHDF 2026/27 at FIIT STU. It is a teaching aid, and it only ever attacks our own device.</p>
+  <p>What the labels mean. <span class="tag sim">SIM</span> is simulated on this page. That covers the response times (built from the firmware constants LEAK_US 1500 and RESP_US 8000, a 2.9 ms round trip from the board data, noise and hiccups), the servo, lid and supply physics, and the attack. <span class="tag est">EST</span> is our estimate, for example the SG90 current, friction and inertia, the lid mass, the supply values and the CPU cycles per digit. <span class="tag meas">MEAS</span> was measured on the board and comes from <code>measurements/board-*.csv</code>. <span class="tag asm">ASSUMED</span> marks the breadboard wiring. The 3D model is generated from OpenSCAD, in millimetres with Z up.</p>
+</div></footer>
+
+<div class="expban" id="expBan" role="status" aria-live="polite" hidden>
+  <button class="x" id="expBanX" aria-label="Close">×</button>
+  <div class="st" id="expBanT"></div>
+  <p id="expBanW"></p>
+  <p class="r" id="expBanR"></p>
+  <a class="btn small" id="expBanBack" href="#/learn/experiments">Back to the experiments</a>
+</div>
+
+<!-- three.js r147 (MIT), vendored so the page works offline and on GitHub Pages -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
