@@ -72,17 +72,24 @@ Coordinates are in millimetres with Z up. The origin is the outer front-left-bot
 
 ## Hosting on GitHub Pages
 
-**Option A, its own Pages site.** Enable `.github/workflows/web3d-pages.yml` and set Settings → Pages → Source to "GitHub Actions". The workflow installs OpenSCAD, builds the model and deploys `tools/web3d/site`.
+The folder `tools/web3d/site` is a complete static website with the model already built, so GitHub Pages only has to serve it. No build step and no OpenSCAD are needed.
 
-**Option B, inside the Docusaurus site of the course template.** A repository can only have one Pages site. If the template already publishes Docusaurus, copy the built site into its static folder and delete the workflow above.
+1. Push the site folder to its own branch. Run this from the repository root, on a branch that contains the viewer.
+
+   ```bash
+   git subtree push --prefix tools/web3d/site origin gh-pages
+   ```
+
+2. Someone with admin rights on the repository opens Settings, then Pages. Under "Build and deployment" choose "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
+
+The page then appears at `https://<owner>.github.io/<repository>/`. To publish a newer version, commit your changes and run the command from step 1 again.
+
+A repository has only one Pages site. If the course Docusaurus site should be published from this repository instead, copy the viewer into its static folder and it will be served at `<site>/hacklock-3d/index.html`.
 
 ```bash
-python3 tools/web3d/build.py
 mkdir -p publishing/docusaurus/static/hacklock-3d
-cp -r tools/web3d/site/* publishing/docusaurus/static/hacklock-3d/
+cp -r tools/web3d/site/. publishing/docusaurus/static/hacklock-3d/
 ```
-
-It is then served at `<site>/hacklock-3d/index.html`.
 
 ## What is simulated and what is assumed
 
