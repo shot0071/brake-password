@@ -128,7 +128,7 @@
             <div class="fig lastT">–<small>last response time</small></div>
             <div class="fig lastR">–<small>last answer</small></div>
           </div>
-          <p class="note">You can also type. Enter works as # and Esc as *.</p>
+          <p class="note">You can also type. Enter works as # and Esc as *. As on the real keypad, A selects the learning firmware and B the hardened one.</p>
         </div>
         <div class="card">
           <h3>Serial monitor at 115200 baud <span class="tag sim">SIM</span></h3>
@@ -220,8 +220,10 @@ cd tools/attack
 python attack.py --target tcp:127.0.0.1:5555 recover --length 4</code></pre>
         <p class="note">On the board, close the Arduino Serial Monitor first and use your own port.</p>
 <pre class="cmd"><code>pip install -r requirements.txt
-python attack.py --target serial:COM5:115200 recover --length 4
-python attack.py --target serial:/dev/ttyUSB0:115200 recover --length 4</code></pre>
+python attack.py --target serial:COM5:115200 recover --length 4 --mode vuln
+python attack.py --target serial:COM5:115200 recover --length 4 --mode safe
+python attack.py --target serial:/dev/ttyUSB0:115200 recover --length 4 --mode vuln</code></pre>
+        <p class="note">Opening the serial port restarts the board in vulnerable mode, so pass <code>--mode safe</code> to attack the hardened one. The emulator takes its mode when it starts, with <code>--mode hardened</code>.</p>
         <p class="note">By default it sends each candidate 15 times and ranks them by the median. Add <code>--samples 30</code> after <code>recover</code> for more.</p>
       </div>
       <div class="card">

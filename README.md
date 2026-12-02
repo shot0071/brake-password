@@ -30,7 +30,7 @@ Project folders:
 ```
 .
 ├── firmware/
-│   └── hacklock/            # ESP32 sketch (VULNERABLE 1 = weak, 0 = constant-time)
+│   └── hacklock/            # ESP32 sketch (keys A / B switch between weak and constant-time)
 ├── hardware/                # OpenSCAD files of the enclosure and part models
 ├── measurements/            # timing data, logs and plots comparing the two versions
 ├── tools/
@@ -115,8 +115,9 @@ See `tools/emulator/README.md` for options.
 ## Quick start (for a new teammate)
 
 The first three need no hardware. The last two need the board flashed from
-`firmware/hacklock/hacklock.ino` (set `#define VULNERABLE 1` for the attack
-demo). Full details are in [`docs/USAGE.md`](docs/USAGE.md).
+`firmware/hacklock/hacklock.ino`. The board starts in the weak mode. Press `A`
+(weak) or `B` (constant-time) on the keypad to switch, or add `--mode vuln` or
+`--mode safe` to `attack.py`. Full details are in [`docs/USAGE.md`](docs/USAGE.md).
 
 ```bash
 cd tools/attack

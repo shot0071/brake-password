@@ -51,11 +51,12 @@ function log(txt, cls) {
   while (logEl.childNodes.length > 120) logEl.removeChild(logEl.firstChild);
   logEl.scrollTop = logEl.scrollHeight;
 }
+const modeLine = () => mode === "learning" ? "MODE: VULNERABLE" : "MODE: HARDENED";
 function banner() {
   log("HackLock ready.", "t");
-  log(mode === "learning" ? "Mode: VULNERABLE (timing leak enabled)" : "Mode: HARDENED (constant-time)", "t");
-  log("Keypad: 4 digits then '#'  (* = clear)", "t");
-  log("Serial: TRY 1234", "t");
+  log(modeLine(), "t");
+  log("Keypad: 4 digits then '#'  (* = clear, A = vulnerable, B = hardened)", "t");
+  log("Serial: TRY 1234  |  MODE VULN  |  MODE SAFE", "t");
 }
 
 /* ======================================================================
@@ -88,6 +89,11 @@ function press(k) {
   animateKey(k);
   if (!sim.powered) { log("(The board is restarting and ignores the key.)", "c"); return; }
   if (k === "*") { entry = ""; showEntry(); log("cleared"); return; }
+  if (k === "A" || k === "B") {                                    // live mode switch, the typed digits stay
+    const m = k === "A" ? "learning" : "hardened";
+    if (m === mode) log(modeLine(), "t"); else setMode(m);
+    return;
+  }
   if (k === "#") {
     if (entry.length >= T.PIN_LEN) attempt(entry, "keypad");
     else if (entry) log(`(${entry.length} digits typed. The firmware ignores anything shorter than 4.)`, "c");
@@ -176,6 +182,7 @@ function brownout(now) {
 function reboot() {
   sim.powered = true; sim.target = 0; syncCmdSlider();
   log("rst:0xf (BROWNOUT_RST), boot:0x13 (SPI_FAST_FLASH_BOOT)", "w");
+  setMode("learning", true);                                       // the board always boots in vulnerable mode
   banner(); setHud();
 }
 
@@ -648,7 +655,7 @@ function setMode(m, force) {
   mode = m;
   $$("[data-fw]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fw === m));
   $$(".fwnow").forEach(e => { e.textContent = "Firmware " + (m === "learning" ? "learning (it leaks)" : "hardened"); });
-  if (!force) { log("--- re-flashed: #define VULNERABLE " + (m === "learning" ? 1 : 0) + " ---", "c"); banner(); }
+  if (!force) log(modeLine(), "t");
   resetCharts(); resample(); scheduleEst(); drawKeyIdea();
 }
 $$("[data-fw]").forEach(b => b.onclick = () => setMode(b.dataset.fw));
@@ -1049,7 +1056,7 @@ function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   let v = parts[0];
   if (!ROUTES.includes(v)) { v = "bench"; history.replaceState(null, "", "#/bench"); }
-  const changed = v !== view || firstRoute;
+  const changed = v !== view || firstRoute, from = view;
   view = v;
   if ($("expBan").dataset.view !== v) $("expBan").hidden = true;                 // the banner belongs to one view
   $$(".view").forEach(s => { s.hidden = s.dataset.view !== v; });
@@ -1064,7 +1071,10 @@ function route() {
   if (v === "attack") renderSaw();
   sizeCanvases(); invalidate();
   if (changed && !firstRoute) window.scrollTo({ top: 0, behavior: "auto" });
-  if (v !== "learn" && changed && v !== "parts" && moved && !firstRoute) { /* keep the user's camera */ }
+  if (changed && !firstRoute && v === "bench" && (from === "learn" || from === "parts")) {   // drop a lesson or part close-up
+    moved = false; flyA = null; pendingFocus = null;
+    controls.target.copy(HOME_TGT); camera.position.copy(homePos()); invalidate();
+  }
   firstRoute = false;
 }
 window.addEventListener("hashchange", route);
