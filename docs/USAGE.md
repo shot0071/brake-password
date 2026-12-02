@@ -64,10 +64,11 @@ digits = more time) and a flat line for the hardened one.
 
 ### 2. Flash the firmware
 - Open `firmware/hacklock/hacklock.ino`.
-- At the top, choose the version:
-  - `#define VULNERABLE 1` -> leaky (for the attack demo)
-  - `#define VULNERABLE 0` -> hardened (for the fix demo)
 - Select your board (e.g. "ESP32 Dev Module") and the right COM port, then Upload.
+- The mode is a **runtime switch** now - no re-flash to change it. The board
+  **boots in vulnerable (leaky) mode**; switch live with the keypad (`A` =
+  vulnerable, `B` = hardened) or the Serial commands `MODE VULN` / `MODE SAFE`.
+  It prints `MODE: VULNERABLE` or `MODE: HARDENED` whenever the mode changes.
 
 ### 3. Try it by hand
 - Open **Serial Monitor** at **115200** baud. You should see `HackLock ready.`
@@ -100,9 +101,18 @@ Now type PINs on the physical keypad and press `#` — the terminal shows the
 PIN-check (compare) time for each attempt as a number and a `#` bar, so the
 leak is visible as you type. The monitor only reads the port; it never sends.
 
-Then re-flash with `#define VULNERABLE 0` and run the attack again to show it
-fails against the hardened firmware. Use `measure` + `plot.py` exactly as in
-section A to get the before/after plot from the real board.
+To show the fix, switch the board to hardened mode and run the attack again -
+it fails, because the timing no longer leaks. Switch by pressing `B` on the
+keypad, or pass `--mode safe` to `attack.py`. Both `recover` and `measure`
+accept `--mode vuln|safe`, which sends the switch before measuring (needed
+because opening the serial port resets the board back to vulnerable):
+```bash
+python attack.py --target serial:COM5:115200 recover --length 4 --mode vuln
+python attack.py --target serial:COM5:115200 measure --secret 1379 --mode safe \
+       --out ../../measurements/board-hardened.csv
+```
+Use `measure` + `plot.py` exactly as in section A to get the before/after plot
+from the real board.
 
 ---
 
