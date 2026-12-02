@@ -17,7 +17,7 @@ export const CHAPTERS = [
     body: [
       "The keypad is a 4 × 4 grid of buttons printed on a thin plastic sheet. Pressing a button connects one <b>row</b> wire to one <b>column</b> wire.",
       "The ESP32 switches the four rows on one after another and listens on the four columns. Say column 2 answers while row 3 is on. Then the key in row 3, column 2 is pressed. That is why 16 keys need only 8 wires.",
-      "The lock collects digits until you press <code>#</code>. <code>*</code> clears what you typed. The firmware only checks entries that are exactly 4 digits long. It ignores shorter ones and refuses longer ones.",
+      "The lock collects digits until you press <code>#</code>. <code>*</code> clears what you typed. The firmware only checks entries that are exactly 4 digits long. It ignores shorter ones and refuses longer ones. The letters <code>A</code> and <code>B</code> switch between the two versions of the PIN check.",
     ],
     focus: "kp",
     demos: [{ label: "Zoom to the keypad", action: "focus:kp" }],
@@ -39,14 +39,15 @@ export const CHAPTERS = [
       "The ESP32 is a small computer on one chip. It runs one program, the firmware. The firmware reads the keypad, listens on the USB cable, checks the PIN and drives the servo and the LED.",
       "There are two versions of the PIN check. The <b>learning</b> version compares the PIN digit by digit and gives up at the first wrong digit. It also waits 1.5 ms after every correct digit. We put that wait in on purpose so the difference is easy to measure in class.",
       "The <b>hardened</b> version always looks at all four digits. Then it waits until 8 ms have passed before it answers. Every answer takes the same time, whatever you typed.",
+      "Both versions live in the same program. Press <code>A</code> on the keypad for the learning version or <code>B</code> for the hardened one. After power-up the board starts in the learning version.",
     ],
     code: [
-      { title: "Learning (VULNERABLE 1)", src: "for (int i = 0; i < PIN_LEN; i++) {\n  if (input[i] != SECRET[i]) return false;  // stops early\n  delayMicroseconds(LEAK_US);              // +1500 µs per correct digit\n}\nreturn true;" },
-      { title: "Hardened (VULNERABLE 0)", src: "volatile uint8_t diff = 0;\nfor (int i = 0; i < PIN_LEN; i++)\n  diff |= (uint8_t)(input[i] ^ SECRET[i]);  // no early exit\nreturn diff == 0;\n// handleAttempt() then waits until RESP_US = 8000 µs" },
+      { title: "Learning (vulnerable = true)", src: "for (int i = 0; i < PIN_LEN; i++) {\n  if (input[i] != SECRET[i]) return false;  // stops early\n  delayMicroseconds(LEAK_US);              // +1500 µs per correct digit\n}\nreturn true;" },
+      { title: "Hardened (vulnerable = false)", src: "volatile uint8_t diff = 0;\nfor (int i = 0; i < PIN_LEN; i++)\n  diff |= (uint8_t)(input[i] ^ SECRET[i]);  // no early exit\nreturn diff == 0;\n// handleAttempt() then waits until RESP_US = 8000 µs" },
     ],
     focus: "esp",
     demos: [{ label: "Zoom to the ESP32", action: "focus:esp" }],
-    task: "Type 1300# on the learning firmware. Then switch to the hardened firmware in the top bar and type 1300# again. Compare the two response times under the 3D view.",
+    task: "Type 1300# on the learning firmware. Then press B to switch to the hardened firmware and type 1300# again. Compare the two response times under the 3D view.",
     experiments: ["wrong-vs-near"],
     quiz: [
       { q: "Which version stops comparing at the first wrong digit?", options: ["Learning", "Hardened", "Both"], correct: 0,
@@ -54,7 +55,7 @@ export const CHAPTERS = [
       { q: "Why does the hardened version wait until 8000 µs have passed?", options: ["To save power", "So every answer leaves the board at the same moment, whatever the digits", "Because the servo needs time"], correct: 1,
         why: "A fixed answer time hides any small difference that is left in the code. On the board the hardened answers took 10.3 to 10.8 ms for 0 to 3 correct digits, with no pattern." },
     ],
-    engineer: "One sketch serves both versions through <code>#define VULNERABLE 1</code> or <code>0</code>. The constants are <code>SECRET \"1379\"</code>, <code>PIN_LEN 4</code>, <code>LEAK_US 1500</code> and <code>RESP_US 8000</code>. Keypad and serial (<code>TRY 1234</code>) both go through <code>handleAttempt()</code>. It checks the length, stores <code>t0 = micros()</code> and calls <code>checkPin()</code>. In the hardened build it then busy-waits until <code>micros() - t0 &gt;= RESP_US</code>. It prints <code>OK</code> or <code>NO</code> first, then <code>RESULT &lt;OK|NO&gt; &lt;µs&gt;</code> with the time <code>checkPin()</code> took. The LED and servo are switched off later in <code>loop()</code>, so they never delay the answer.",
+    engineer: "One sketch serves both versions through a runtime flag, <code>bool vulnerable</code>. The keys <code>A</code> and <code>B</code> or the serial lines <code>MODE VULN</code> and <code>MODE SAFE</code> set it, and the board prints <code>MODE: VULNERABLE</code> or <code>MODE: HARDENED</code>. The constants are <code>SECRET \"1379\"</code>, <code>PIN_LEN 4</code>, <code>LEAK_US 1500</code> and <code>RESP_US 8000</code>. Keypad and serial (<code>TRY 1234</code>) both go through <code>handleAttempt()</code>. It checks the length, stores <code>t0 = micros()</code> and calls <code>checkPin()</code>. In hardened mode it then busy-waits until <code>micros() - t0 &gt;= RESP_US</code>. It prints <code>OK</code> or <code>NO</code> first, then <code>RESULT &lt;OK|NO&gt; &lt;µs&gt;</code> with the time <code>checkPin()</code> took. The LED and servo are switched off later in <code>loop()</code>, so they never delay the answer.",
   },
   {
     id: "servo",
@@ -159,7 +160,7 @@ export const CHAPTERS = [
       { q: "Why is each guess sent 15 times?", options: ["The board needs to warm up", "To average out the noise, so one slow answer does not win", "Because the PIN is 15 digits"], correct: 1,
         why: "Single answers wobble. The median of 15 answers is much steadier, so the right digit stands out." },
     ],
-    engineer: "In <code>attack.py recover</code> each candidate is the known prefix, then the digit d, then \"0\" filler. <code>timed_median(..., samples=15)</code> gives one number per digit. The script sorts slowest first, keeps the top digit and prints its margin over the runner-up. At the end it sends <code>TRY</code> with the result. On the board (measurements/run-recover.log) the margins were 1.15, 1.86 and 1.38 ms for positions 1 to 3. Position 4 jumped by about 31 ms because the complete PIN starts the servo and the LED.",
+    engineer: "On the board, add <code>--mode safe</code> or <code>--mode vuln</code> to send the switch first, because opening the serial port restarts the board in vulnerable mode. In <code>attack.py recover</code> each candidate is the known prefix, then the digit d, then \"0\" filler. <code>timed_median(..., samples=15)</code> gives one number per digit. The script sorts slowest first, keeps the top digit and prints its margin over the runner-up. At the end it sends <code>TRY</code> with the result. On the board (measurements/run-recover.log) the margins were 1.15, 1.86 and 1.38 ms for positions 1 to 3. Position 4 jumped by about 31 ms because the complete PIN starts the servo and the LED.",
   },
   {
     id: "fix",
@@ -188,6 +189,7 @@ export const CHAPTERS = [
     goal: "what this project does not protect against, and what the page only simulates.",
     body: [
       "<b>Brute force still works on the hardened firmware.</b> Nothing limits the number of attempts, so a script can try all 10 000 PINs. At the measured 10.8 ms or so per answer that takes 2 minutes at most. A real lock needs an attempt limit or a delay that grows after each wrong try.",
+      "<b>Anyone at the keypad can switch the fix off.</b> Pressing <code>A</code> puts the board back into the learning version, and so does a restart. That is handy in class. A real lock must never offer it.",
       "<b>We made the leak bigger on purpose.</b> Without the 1.5 ms pause the difference would be tens of nanoseconds, far below the USB noise. The project shows how the attack works. It does not claim that every early-exit compare can be broken over USB.",
       "<b>Over-long PINs are refused.</b> An older note in our docs said 13790 opens the lock, because only 4 digits were compared. The current firmware checks the length first, so 13790 gets a NO.",
       "<b>The lid is not a strong lock.</b> A hobby servo with no latch can be forced open by hand. The simulation puts that at about 2 N on the front edge.",
