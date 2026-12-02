@@ -31,11 +31,12 @@ Project folders:
 .
 ├── firmware/
 │   └── hacklock/            # ESP32 sketch (VULNERABLE 1 = weak, 0 = constant-time)
-├── hardware/                # planned: bill of materials, enclosure files
+├── hardware/                # OpenSCAD files of the enclosure and part models
 ├── measurements/            # timing data, logs and plots comparing the two versions
 ├── tools/
 │   ├── attack/              # timing measurement and PIN recovery tools
-│   └── emulator/            # desktop emulator of the lock (no hardware needed)
+│   ├── emulator/            # desktop emulator of the lock (no hardware needed)
+│   └── web3d/               # interactive 3D web viewer
 ├── wokwi/                   # Wokwi simulation files
 ├── docs/                    # usage, wiring, diagrams, notes
 └── README.md
@@ -53,6 +54,33 @@ Course template (STHDF knowledge system):
 ```
 
 *(Planned folders are added as each part lands — see the commit history and `docs/` for progress.)*
+
+---
+
+## 3D web viewer
+
+A web page with the box in 3D, a working keypad, the lid and servo physics, a timing attack you can watch and short lessons about each part.
+
+![HackLock 3D viewer](docs/img/3d/web-viewer.png)
+
+### Run it on your computer
+
+You need Git, Python 3 and a browser. The 3D model is already built, so there is nothing else to install.
+
+```bash
+git clone https://github.com/shot0071/brake-password.git
+cd brake-password
+git switch feature/template
+python3 -m http.server -d tools/web3d/site 8000
+```
+
+Open <http://localhost:8000> in the browser. Press `Ctrl+C` in the terminal to stop the server. On Windows type `python` instead of `python3`.
+
+Opening `index.html` by double click does not work, because the browser blocks loading the model from a local file.
+
+The attack on the page is a simulation that runs in the browser. To attack the emulator or the real board, use the Python tools described in [docs/USAGE.md](docs/USAGE.md).
+
+You only need to rebuild the model after changing a file in `hardware/`. That needs OpenSCAD. See [tools/web3d/README.md](tools/web3d/README.md).
 
 ---
 
