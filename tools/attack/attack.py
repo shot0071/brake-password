@@ -4,6 +4,9 @@
 #
 #  Talks to the lock (real board over Serial, or the emulator
 #  over TCP) using the firmware protocol:  "TRY <pin>" -> OK/NO.
+#  Scanning (recover/measure) uses "PROBE <pin>" instead -- identical
+#  timing, but never actuates the servo/LEDs/buzzer, so the physical
+#  demo and the final verification TRY stay clean of mid-scan actuation.
 #  It measures how long each answer takes and uses that to:
 #
 #    recover : guess the PIN one digit at a time, from timing alone
@@ -35,8 +38,15 @@ class TcpTransport:
         self.f = self.sock.makefile("rwb", buffering=0)
 
     def try_pin(self, candidate):
-        """Send one TRY and return (answer, elapsed_seconds)."""
-        msg = f"TRY {candidate}\n".encode()
+        """Send one TRY (actuates the lock) and return (answer, elapsed_seconds)."""
+        return self._send_and_time("TRY", candidate)
+
+    def probe(self, candidate):
+        """Send one PROBE (measure-only, no actuation) and return (answer, elapsed_seconds)."""
+        return self._send_and_time("PROBE", candidate)
+
+    def _send_and_time(self, verb, candidate):
+        msg = f"{verb} {candidate}\n".encode()
         t0 = time.perf_counter()
         self.f.write(msg)
         resp = self.f.readline()
@@ -66,8 +76,16 @@ class SerialTransport:
         self.ser.reset_input_buffer()
 
     def try_pin(self, candidate):
+        """Send one TRY (actuates the lock) and return (answer, elapsed_seconds)."""
+        return self._send_and_time("TRY", candidate)
+
+    def probe(self, candidate):
+        """Send one PROBE (measure-only, no actuation) and return (answer, elapsed_seconds)."""
+        return self._send_and_time("PROBE", candidate)
+
+    def _send_and_time(self, verb, candidate):
         self.ser.reset_input_buffer()
-        msg = f"TRY {candidate}\n".encode()
+        msg = f"{verb} {candidate}\n".encode()
         t0 = time.perf_counter()
         self.ser.write(msg)
         resp = self.ser.readline()      # reads up to the first OK/NO line
@@ -105,12 +123,18 @@ def open_target(spec):
 
 
 # ----------------------- timing helpers -------------------
-def timed_median(dev, candidate, samples):
-    """Median elapsed time (seconds) for a candidate, over N samples."""
+def timed_median(dev, candidate, samples, use_probe=True):
+    """Median elapsed time (seconds) for a candidate, over N samples.
+
+    Uses PROBE (measure-only, no actuation) by default, so scanning many
+    candidates never opens the lock / moves the servo and disturbs timing.
+    Pass use_probe=False to actuate (e.g. the final verification TRY).
+    """
     times = []
     answer = "NO"
+    attempt = dev.probe if use_probe else dev.try_pin
     for _ in range(samples):
-        answer, dt = dev.try_pin(candidate)
+        answer, dt = attempt(candidate)
         times.append(dt)
     return statistics.median(times), answer
 
@@ -198,7 +222,7 @@ def measure(dev, length, samples, out, filler, secret=None):
     rows = []
     for k, cand in candidates:
         for _ in range(samples):
-            answer, dt = dev.try_pin(cand)
+            answer, dt = dev.probe(cand)         # measure-only, never actuates
             rows.append({"correct_prefix": k, "candidate": cand,
                          "answer": answer, "elapsed_us": round(dt * 1e6, 2)})
 

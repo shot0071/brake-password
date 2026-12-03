@@ -12,11 +12,27 @@
 #  the browser page subscribes once via Server-Sent Events (GET /api/events)
 #  and every attack.recover() progress event is pushed to it as it happens.
 #
+#  Three modes share the ONE serial port, so only one may run at a time
+#  (enforced by _port_lock / _active_mode below):
+#    - "reveal"  : the original automatic attack.recover() run.
+#    - "keypad"  : passive live view -- holds the port open read-only and
+#                  streams every "RESULT <OK|NO> <us>" line the firmware
+#                  prints for ANY attempt, including ones typed on the
+#                  physical keypad. Never writes to the port.
+#    - "hvm"     : human-vs-machine scoreboard -- a human round (counts
+#                  physical attempts, read-only, until an OK) followed by
+#                  a machine round (attack.recover(), counts candidates).
+#
 #  Routes:
-#    GET  /                 the dashboard page (tools/show/index.html)
-#    GET  /api/events       Server-Sent Events stream (opened once on load)
-#    POST /api/start        {"target","mode","length","samples"} -> starts
-#                           a run in a background thread (202 Accepted)
+#    GET  /                   the dashboard page (tools/show/index.html)
+#    GET  /api/events         Server-Sent Events stream (opened once on load)
+#    GET  /api/config         {"target": <default target string>}
+#    POST /api/start          {target,mode,length,samples} -> "reveal" run
+#    POST /api/keypad/start   {target}                     -> start "keypad"
+#    POST /api/keypad/stop    {}                            -> stop "keypad"
+#    POST /api/hvm/human/start   {target}                  -> start human round
+#    POST /api/hvm/human/stop    {}                         -> cancel human round
+#    POST /api/hvm/machine/start {target,mode,samples}      -> start machine round
 #
 #  Run it, then open the printed URL in a browser (ideally full-screen on
 #  the projector). See tools/show/README.md for the exact commands.
@@ -26,6 +42,7 @@ import argparse
 import json
 import os
 import queue
+import re
 import sys
 import threading
 import time
@@ -65,13 +82,32 @@ def unsubscribe(q):
             _subscribers.remove(q)
 
 
-# ----------------------- the run itself --------------------
-# Only one recover() run at a time -- the board only has one serial port.
-_run_lock = threading.Lock()
+# ----------------------- port exclusivity --------------------
+# The board has ONE serial port -- only one of "reveal" / "keypad" / "hvm"
+# may hold it at a time. _port_lock is the actual mutex; _active_mode is
+# just for /api/config-style introspection and clearer error messages.
+_port_lock = threading.Lock()
+_active_mode = {"name": None}
+_active_mode_lock = threading.Lock()
 
 DEFAULT_TARGET = "serial:COM3:115200"   # overridden by --target; read by GET /api/config
 
 
+def acquire_mode(name):
+    if not _port_lock.acquire(blocking=False):
+        return False
+    with _active_mode_lock:
+        _active_mode["name"] = name
+    return True
+
+
+def release_mode():
+    with _active_mode_lock:
+        _active_mode["name"] = None
+    _port_lock.release()
+
+
+# ----------------------- mode: reveal ------------------------
 def run_recover(target, mode, length, samples):
     """Runs in a background thread. Never raises: every failure becomes an
     'error' event instead of killing the thread or the server."""
@@ -95,13 +131,173 @@ def run_recover(target, mode, length, samples):
     finally:
         if dev is not None:
             dev.close()
-        _run_lock.release()
+        release_mode()
 
 
 def start_run(target, mode, length, samples):
-    if not _run_lock.acquire(blocking=False):
+    if not acquire_mode("reveal"):
         return False
     threading.Thread(target=run_recover, args=(target, mode, length, samples),
+                      daemon=True).start()
+    return True
+
+
+# ----------------------- mode: keypad (passive) ---------------
+# Holds the port open READ-ONLY and streams every RESULT line the firmware
+# prints for any attempt (keypad or Serial). Never writes to the port.
+RESULT_RE = re.compile(r"^RESULT (OK|NO) (\d+)$")
+
+_keypad_stop = threading.Event()
+
+
+def run_keypad(target):
+    dev = None
+    last_us = None
+    try:
+        broadcast({"type": "status", "message": f"Listening on {target} (keypad mode) ..."})
+        dev = attack.open_target(target)
+        broadcast({"type": "keypad_started"})
+        while not _keypad_stop.is_set():
+            try:
+                raw = dev.recv_line()
+            except TimeoutError:
+                continue                      # just a read timeout, keep listening
+            if not raw:
+                continue
+            line = raw.decode(errors="replace").strip()
+            m = RESULT_RE.match(line)
+            if not m:
+                continue                      # ignore anything that isn't a RESULT line
+            answer, us = m.group(1), int(m.group(2))
+            warmer = None if last_us is None else (us > last_us)
+            broadcast({"type": "keypad_result", "answer": answer, "us": us, "warmer": warmer})
+            last_us = us
+    except Exception as exc:                  # e.g. serial disconnected
+        broadcast({"type": "error", "message": str(exc)})
+    finally:
+        if dev is not None:
+            dev.close()
+        broadcast({"type": "keypad_stopped"})
+        release_mode()
+
+
+def start_keypad(target):
+    if not acquire_mode("keypad"):
+        return False
+    _keypad_stop.clear()
+    threading.Thread(target=run_keypad, args=(target,), daemon=True).start()
+    return True
+
+
+def stop_keypad():
+    _keypad_stop.set()
+
+
+# ----------------------- mode: human vs machine ---------------
+# Round 1 (human): passive listener like "keypad", but counts attempts and
+# stops itself as soon as an OK comes back.
+# Round 2 (machine): a normal recover() run, counting one "measurement" per
+# candidate digit tried (i.e. per "sample" event -- attack.recover() already
+# takes several raw samples per candidate internally and reports one timing
+# per candidate, which is the fair unit to compare against a human attempt).
+_hvm_stop = threading.Event()
+_hvm_human_total = {"count": None}
+
+
+def run_hvm_human(target):
+    dev = None
+    count = 0
+    try:
+        broadcast({"type": "status", "message": f"Listening on {target} (human round) ..."})
+        dev = attack.open_target(target)
+        broadcast({"type": "hvm_human_started"})
+        while not _hvm_stop.is_set():
+            try:
+                raw = dev.recv_line()
+            except TimeoutError:
+                continue
+            if not raw:
+                continue
+            line = raw.decode(errors="replace").strip()
+            m = RESULT_RE.match(line)
+            if not m:
+                continue
+            answer = m.group(1)
+            count += 1
+            broadcast({"type": "hvm_human_attempt", "count": count, "answer": answer})
+            if answer == "OK":
+                break
+    except Exception as exc:
+        broadcast({"type": "error", "message": str(exc)})
+        count = None
+    finally:
+        if dev is not None:
+            dev.close()
+        if count is not None:
+            _hvm_human_total["count"] = count
+            broadcast({"type": "hvm_human_done", "count": count})
+        release_mode()
+
+
+def start_hvm_human(target):
+    if not acquire_mode("hvm"):
+        return False
+    _hvm_stop.clear()
+    _hvm_human_total["count"] = None
+    threading.Thread(target=run_hvm_human, args=(target,), daemon=True).start()
+    return True
+
+
+def stop_hvm_human():
+    _hvm_stop.set()
+
+
+def run_hvm_machine(target, mode, samples):
+    dev = None
+    machine_count = {"n": 0}
+
+    def on_event(ev):
+        # Only count here -- the hvm UI has its own scoreboard, not the
+        # reveal panel's tiles/chart, so recover()'s raw events are not
+        # forwarded to the page (they'd just confuse the hidden reveal tab).
+        if ev.get("type") == "sample":
+            machine_count["n"] += 1
+
+    try:
+        broadcast({"type": "status", "message": f"Connecting to {target} (machine round) ..."})
+        dev = attack.open_target(target)
+        if mode:
+            dev.send("MODE VULN" if mode == "vuln" else "MODE SAFE")
+            time.sleep(0.2)
+            dev.recv_line()
+        broadcast({"type": "hvm_machine_started"})
+        attack.recover(dev, 4, "0123456789", samples, "0", on_event=on_event)
+
+        human = _hvm_human_total["count"]
+        machine = machine_count["n"]
+        if human is None:
+            broadcast({"type": "hvm_machine_done", "count": machine})
+        else:
+            winner = "human" if human < machine else ("machine" if machine < human else "tie")
+            takeaway = (
+                f"The timing leak turns {10 ** 4} possibilities into about "
+                f"{machine} measurements -- the machine round took {machine} "
+                f"candidates to the human round's {human} attempts."
+            )
+            broadcast({"type": "hvm_scoreboard", "human": human, "machine": machine,
+                       "winner": winner, "takeaway": takeaway})
+    except Exception as exc:
+        broadcast({"type": "error", "message": str(exc)})
+    finally:
+        if dev is not None:
+            dev.close()
+        release_mode()
+
+
+def start_hvm_machine(target, mode, samples):
+    if not acquire_mode("hvm"):
+        return False
+    threading.Thread(target=run_hvm_machine, args=(target, mode, samples),
                       daemon=True).start()
     return True
 
@@ -134,8 +330,27 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/api/start":
             self._handle_start()
+        elif self.path == "/api/keypad/start":
+            self._handle_keypad_start()
+        elif self.path == "/api/keypad/stop":
+            stop_keypad()
+            self._send_json(200, {"status": "stopping"})
+        elif self.path == "/api/hvm/human/start":
+            self._handle_hvm_human_start()
+        elif self.path == "/api/hvm/human/stop":
+            stop_hvm_human()
+            self._send_json(200, {"status": "stopping"})
+        elif self.path == "/api/hvm/machine/start":
+            self._handle_hvm_machine_start()
         else:
             self.send_error(404, "not found")
+
+    def _read_json_body(self):
+        length = int(self.headers.get("Content-Length", 0))
+        try:
+            return json.loads(self.rfile.read(length) or b"{}")
+        except json.JSONDecodeError:
+            return None
 
     # ---- handlers ----
     def _serve_index(self):
@@ -173,13 +388,10 @@ class Handler(BaseHTTPRequestHandler):
             unsubscribe(q)
 
     def _handle_start(self):
-        length = int(self.headers.get("Content-Length", 0))
-        try:
-            body = json.loads(self.rfile.read(length) or b"{}")
-        except json.JSONDecodeError:
+        body = self._read_json_body()
+        if body is None:
             self._send_json(400, {"error": "bad JSON body"})
             return
-
         target = body.get("target", "").strip()
         if not target:
             self._send_json(400, {"error": "missing 'target'"})
@@ -191,7 +403,51 @@ class Handler(BaseHTTPRequestHandler):
         if start_run(target, mode, pin_length, samples):
             self._send_json(202, {"status": "started"})
         else:
-            self._send_json(409, {"error": "a run is already in progress"})
+            self._send_json(409, {"error": f"'{_active_mode['name']}' mode is already using the port"})
+
+    def _handle_keypad_start(self):
+        body = self._read_json_body()
+        if body is None:
+            self._send_json(400, {"error": "bad JSON body"})
+            return
+        target = body.get("target", "").strip()
+        if not target:
+            self._send_json(400, {"error": "missing 'target'"})
+            return
+        if start_keypad(target):
+            self._send_json(202, {"status": "started"})
+        else:
+            self._send_json(409, {"error": f"'{_active_mode['name']}' mode is already using the port"})
+
+    def _handle_hvm_human_start(self):
+        body = self._read_json_body()
+        if body is None:
+            self._send_json(400, {"error": "bad JSON body"})
+            return
+        target = body.get("target", "").strip()
+        if not target:
+            self._send_json(400, {"error": "missing 'target'"})
+            return
+        if start_hvm_human(target):
+            self._send_json(202, {"status": "started"})
+        else:
+            self._send_json(409, {"error": f"'{_active_mode['name']}' mode is already using the port"})
+
+    def _handle_hvm_machine_start(self):
+        body = self._read_json_body()
+        if body is None:
+            self._send_json(400, {"error": "bad JSON body"})
+            return
+        target = body.get("target", "").strip()
+        if not target:
+            self._send_json(400, {"error": "missing 'target'"})
+            return
+        mode = body.get("mode")
+        samples = int(body.get("samples", 10))
+        if start_hvm_machine(target, mode, samples):
+            self._send_json(202, {"status": "started"})
+        else:
+            self._send_json(409, {"error": f"'{_active_mode['name']}' mode is already using the port"})
 
 
 def main():

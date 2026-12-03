@@ -94,26 +94,81 @@
   .banner.neutral{ background:#1e1b33; color:var(--warn); border:2px solid var(--warn); }
   .banner.error  { background:#2a1216; color:var(--bad);  border:2px solid var(--bad); }
   .banner .sub{ font-size:1.1rem; font-weight:500; margin-top:8px; color:var(--text); }
+
+  /* ---- mode tabs ---- */
+  .tabs{ display:flex; gap:10px; margin-bottom:20px; }
+  .tab{
+    background:var(--panel); border:1px solid var(--border); color:var(--muted);
+    border-radius:12px; padding:12px 22px; font-size:1.1rem; font-weight:600;
+    cursor:pointer; user-select:none;
+  }
+  .tab.active{ background:var(--accent); color:#06231f; border-color:var(--accent); }
+  .mode-panel{ display:none; }
+  .mode-panel.active{ display:block; }
+
+  /* ---- live keypad mode ---- */
+  .kp-now{ display:flex; align-items:center; gap:36px; justify-content:center; padding:10px 0; }
+  .kp-us{ font-size:5rem; font-weight:800; font-family:"Courier New", monospace; }
+  .kp-bar-track{ flex:1; max-width:520px; height:30px; background:var(--bar-bg); border-radius:15px; overflow:hidden; }
+  .kp-bar-fill{ height:100%; width:0%; background:var(--accent); transition:width .12s linear; }
+  .kp-indicator{ font-size:1.6rem; font-weight:800; padding:10px 22px; border-radius:12px; min-width:220px; text-align:center; }
+  .kp-indicator.warmer{ background:#0e2a1c; color:var(--good); }
+  .kp-indicator.colder{ background:#2a1216; color:var(--bad); }
+  .kp-indicator.neutral{ background:var(--panel-2); color:var(--muted); }
+  .kp-log{ max-height:360px; overflow-y:auto; font-family:"Courier New", monospace; font-size:1.1rem; }
+  .kp-log-row{ display:flex; gap:20px; padding:6px 4px; border-bottom:1px solid var(--border); }
+  .kp-log-row .answer.OK{ color:var(--good); }
+  .kp-log-row .answer.NO{ color:var(--bad); }
+  .kp-log-row .n{ color:var(--muted); width:3em; }
+
+  /* ---- human vs machine ---- */
+  .hvm-score{ display:flex; gap:40px; justify-content:center; margin:10px 0 20px; }
+  .hvm-card{
+    flex:1; max-width:340px; background:var(--panel-2); border:2px solid var(--border);
+    border-radius:16px; padding:24px; text-align:center;
+  }
+  .hvm-card h3{ margin:0 0 10px; color:var(--muted); font-size:1.2rem; }
+  .hvm-card .count{ font-size:4rem; font-weight:800; font-family:"Courier New", monospace; }
+  .hvm-card.winner{ border-color:var(--good); }
+  .hvm-card.winner .count{ color:var(--good); }
+  .hvm-buttons{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+  button.secondary{
+    background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:10px;
+    padding:12px 22px; font-size:1.05rem; font-weight:600; cursor:pointer;
+  }
+  button.secondary:disabled{ opacity:0.5; cursor:not-allowed; }
+  .hvm-takeaway{ text-align:center; font-size:1.3rem; margin-top:18px; color:var(--text); }
 </style>
 </head>
 <body>
   <h1>HackLock — Live Timing Demo</h1>
-  <p class="subtitle">Press the button, watch the board's own response time reveal (or fail to reveal) the code.</p>
+  <p class="subtitle">Watch the board's own response time reveal (or fail to reveal) the code.</p>
+
+  <div class="tabs">
+    <div class="tab active" data-mode="reveal">Machine reveal</div>
+    <div class="tab" data-mode="keypad">Live keypad</div>
+    <div class="tab" data-mode="hvm">Human vs machine</div>
+  </div>
 
   <div class="panel controls">
     <div class="field">
       <label for="targetInput">Board target</label>
       <input id="targetInput" type="text" value="serial:COM3:115200">
     </div>
-    <div class="field">
+    <div class="field" id="samplesField">
       <label for="samplesInput">Samples / digit</label>
       <input id="samplesInput" type="number" min="3" max="50" value="10">
     </div>
-    <label class="toggle">
+    <label class="toggle" id="hardenedToggleField">
       <input id="hardenedToggle" type="checkbox">
       <span class="mode-label vuln" id="modeLabel">VULNERABLE (leaky)</span>
     </label>
     <button id="revealBtn">Reveal the Code</button>
+    <button id="keypadStartBtn" class="secondary" style="display:none">Start listening</button>
+    <button id="keypadStopBtn" class="secondary" style="display:none" disabled>Stop</button>
+    <button id="hvmHumanStartBtn" class="secondary" style="display:none">Start human round</button>
+    <button id="hvmHumanStopBtn" class="secondary" style="display:none" disabled>Stop human round</button>
+    <button id="hvmMachineStartBtn" class="secondary" style="display:none" disabled>Run machine round</button>
   </div>
   <div id="statusLine">Ready.</div>
 
@@ -122,21 +177,57 @@
     <div class="sub" id="errorDetail"></div>
   </div>
 
-  <div class="panel">
-    <div class="code-display" id="codeDisplay"></div>
+  <!-- ===================== Machine reveal ===================== -->
+  <div class="mode-panel active" id="panel-reveal">
+    <div class="panel">
+      <div class="code-display" id="codeDisplay"></div>
+    </div>
+
+    <div class="panel" id="tilesPanel">
+      <div id="tilesGrid"></div>
+    </div>
+
+    <div class="panel" id="chartPanel">
+      <div id="chartWrap"><svg id="chart" width="720" height="260"></svg></div>
+    </div>
+
+    <div id="outcomeBanner" class="banner">
+      <span id="outcomeText"></span>
+      <div class="sub" id="outcomeSub"></div>
+    </div>
   </div>
 
-  <div class="panel" id="tilesPanel">
-    <div id="tilesGrid"></div>
+  <!-- ===================== Live keypad ===================== -->
+  <div class="mode-panel" id="panel-keypad">
+    <p class="subtitle">Type guesses on the physical keypad. Every attempt's response time
+      shows up here instantly — longer means more leading digits were correct.</p>
+    <div class="panel">
+      <div class="kp-now">
+        <div class="kp-us" id="kpUs">&mdash;</div>
+        <div class="kp-bar-track"><div class="kp-bar-fill" id="kpBar"></div></div>
+        <div class="kp-indicator neutral" id="kpIndicator">waiting for a try ...</div>
+      </div>
+    </div>
+    <div class="panel kp-log" id="kpLog"></div>
   </div>
 
-  <div class="panel" id="chartPanel">
-    <div id="chartWrap"><svg id="chart" width="720" height="260"></svg></div>
-  </div>
-
-  <div id="outcomeBanner" class="banner">
-    <span id="outcomeText"></span>
-    <div class="sub" id="outcomeSub"></div>
+  <!-- ===================== Human vs machine ===================== -->
+  <div class="mode-panel" id="panel-hvm">
+    <p class="subtitle">Round 1: a human guesses on the keypad until the lock opens.
+      Round 2: the automatic attack does the same thing by timing. Lower wins.</p>
+    <div class="panel">
+      <div class="hvm-score">
+        <div class="hvm-card" id="hvmHumanCard">
+          <h3>Human attempts</h3>
+          <div class="count" id="hvmHumanCount">0</div>
+        </div>
+        <div class="hvm-card" id="hvmMachineCard">
+          <h3>Machine measurements</h3>
+          <div class="count" id="hvmMachineCount">&mdash;</div>
+        </div>
+      </div>
+      <div class="hvm-takeaway" id="hvmTakeaway"></div>
+    </div>
   </div>
 
 <script>
@@ -150,7 +241,9 @@
   const el = {
     target: document.getElementById("targetInput"),
     samples: document.getElementById("samplesInput"),
+    samplesField: document.getElementById("samplesField"),
     hardened: document.getElementById("hardenedToggle"),
+    hardenedField: document.getElementById("hardenedToggleField"),
     modeLabel: document.getElementById("modeLabel"),
     btn: document.getElementById("revealBtn"),
     status: document.getElementById("statusLine"),
@@ -162,6 +255,21 @@
     outcome: document.getElementById("outcomeBanner"),
     outcomeText: document.getElementById("outcomeText"),
     outcomeSub: document.getElementById("outcomeSub"),
+    tabs: document.querySelectorAll(".tab"),
+    kpStart: document.getElementById("keypadStartBtn"),
+    kpStop: document.getElementById("keypadStopBtn"),
+    kpUs: document.getElementById("kpUs"),
+    kpBar: document.getElementById("kpBar"),
+    kpIndicator: document.getElementById("kpIndicator"),
+    kpLog: document.getElementById("kpLog"),
+    hvmHumanStart: document.getElementById("hvmHumanStartBtn"),
+    hvmHumanStop: document.getElementById("hvmHumanStopBtn"),
+    hvmMachineStart: document.getElementById("hvmMachineStartBtn"),
+    hvmHumanCount: document.getElementById("hvmHumanCount"),
+    hvmMachineCount: document.getElementById("hvmMachineCount"),
+    hvmHumanCard: document.getElementById("hvmHumanCard"),
+    hvmMachineCard: document.getElementById("hvmMachineCard"),
+    hvmTakeaway: document.getElementById("hvmTakeaway"),
   };
 
   // ---- fetch the server's default target once, pre-fill the field ----
@@ -182,6 +290,199 @@
   }
   el.hardened.addEventListener("change", updateModeLabel);
   updateModeLabel();
+
+  // ---- mode tabs: only one of reveal/keypad/hvm may hold the port ----
+  let currentTab = "reveal";
+  let keypadRunning = false;
+  let hvmHumanRunning = false;
+
+  function setTab(mode){
+    if (mode === currentTab) return;
+    // leaving a tab with a live, port-holding session: stop it first
+    if (currentTab === "keypad" && keypadRunning) stopKeypad();
+    if (currentTab === "hvm" && hvmHumanRunning) stopHvmHuman();
+
+    currentTab = mode;
+    el.tabs.forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+    document.getElementById("panel-reveal").classList.toggle("active", mode === "reveal");
+    document.getElementById("panel-keypad").classList.toggle("active", mode === "keypad");
+    document.getElementById("panel-hvm").classList.toggle("active", mode === "hvm");
+
+    el.btn.style.display = (mode === "reveal") ? "" : "none";
+    el.kpStart.style.display = (mode === "keypad") ? "" : "none";
+    el.kpStop.style.display = (mode === "keypad") ? "" : "none";
+    el.hvmHumanStart.style.display = (mode === "hvm") ? "" : "none";
+    el.hvmHumanStop.style.display = (mode === "hvm") ? "" : "none";
+    el.hvmMachineStart.style.display = (mode === "hvm") ? "" : "none";
+    el.samplesField.style.display = (mode === "keypad") ? "none" : "";
+    el.hardenedField.style.display = (mode === "keypad") ? "none" : "";
+
+    el.error.classList.remove("show");
+    el.status.textContent = "Ready.";
+  }
+  el.tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.mode)));
+
+  // ---- Live keypad mode ----
+  function resetKeypadUI(){
+    el.kpUs.textContent = "—";
+    el.kpBar.style.width = "0%";
+    el.kpIndicator.className = "kp-indicator neutral";
+    el.kpIndicator.textContent = "waiting for a try ...";
+    el.kpLog.innerHTML = "";
+  }
+  let kpBarScale = SCALE_START_US;
+  let kpAttemptNo = 0;
+
+  function startKeypad(){
+    resetKeypadUI();
+    kpBarScale = SCALE_START_US;
+    kpAttemptNo = 0;
+    el.kpStart.disabled = true;
+    el.status.textContent = "Starting ...";
+    postJson("/api/keypad/start", { target: el.target.value.trim() }).then((r) => {
+      if (r.ok){ keypadRunning = true; el.kpStop.disabled = false; }
+      else { el.kpStart.disabled = false; showStartError(r.body); }
+    });
+  }
+  function stopKeypad(){
+    el.kpStop.disabled = true;
+    fetch("/api/keypad/stop", { method: "POST" }).catch(() => {});
+  }
+  el.kpStart.addEventListener("click", startKeypad);
+  el.kpStop.addEventListener("click", stopKeypad);
+
+  function handleKeypadEvent(ev){
+    switch (ev.type){
+      case "keypad_started":
+        el.status.textContent = "Listening — type a guess on the keypad.";
+        break;
+      case "keypad_result": {
+        kpAttemptNo++;
+        const { answer, us, warmer } = ev;
+        if (us > kpBarScale) kpBarScale = us * 1.1;
+        el.kpUs.textContent = (us / 1000).toFixed(2) + " ms";
+        el.kpBar.style.width = Math.min(100, (us / kpBarScale) * 100) + "%";
+        if (answer === "OK"){
+          el.kpIndicator.className = "kp-indicator warmer";
+          el.kpIndicator.textContent = "CORRECT!";
+        } else if (warmer === null){
+          el.kpIndicator.className = "kp-indicator neutral";
+          el.kpIndicator.textContent = "first try";
+        } else if (warmer){
+          el.kpIndicator.className = "kp-indicator warmer";
+          el.kpIndicator.textContent = "warmer (closer)";
+        } else {
+          el.kpIndicator.className = "kp-indicator colder";
+          el.kpIndicator.textContent = "colder";
+        }
+        const row = document.createElement("div");
+        row.className = "kp-log-row";
+        row.innerHTML =
+          '<span class="n">#' + kpAttemptNo + '</span>' +
+          '<span class="answer ' + answer + '">' + answer + '</span>' +
+          '<span>' + (us / 1000).toFixed(2) + ' ms</span>';
+        el.kpLog.insertBefore(row, el.kpLog.firstChild);
+        break;
+      }
+      case "keypad_stopped":
+        keypadRunning = false;
+        el.kpStart.disabled = false;
+        el.kpStop.disabled = true;
+        el.status.textContent = "Stopped.";
+        break;
+    }
+  }
+
+  // ---- Human vs machine ----
+  function resetHvmUI(){
+    el.hvmHumanCount.textContent = "0";
+    el.hvmMachineCount.textContent = "—";
+    el.hvmHumanCard.classList.remove("winner");
+    el.hvmMachineCard.classList.remove("winner");
+    el.hvmTakeaway.textContent = "";
+    el.hvmMachineStart.disabled = true;
+  }
+  resetHvmUI();
+
+  function startHvmHuman(){
+    resetHvmUI();
+    el.hvmHumanStart.disabled = true;
+    el.status.textContent = "Starting human round ...";
+    postJson("/api/hvm/human/start", { target: el.target.value.trim() }).then((r) => {
+      if (r.ok){ hvmHumanRunning = true; el.hvmHumanStop.disabled = false; }
+      else { el.hvmHumanStart.disabled = false; showStartError(r.body); }
+    });
+  }
+  function stopHvmHuman(){
+    el.hvmHumanStop.disabled = true;
+    fetch("/api/hvm/human/stop", { method: "POST" }).catch(() => {});
+  }
+  function startHvmMachine(){
+    el.hvmMachineStart.disabled = true;
+    el.status.textContent = "Starting machine round ...";
+    postJson("/api/hvm/machine/start", {
+      target: el.target.value.trim(),
+      mode: currentMode(),
+      samples: parseInt(el.samples.value, 10) || 10,
+    }).then((r) => {
+      if (!r.ok){ el.hvmMachineStart.disabled = false; showStartError(r.body); }
+    });
+  }
+  el.hvmHumanStart.addEventListener("click", startHvmHuman);
+  el.hvmHumanStop.addEventListener("click", stopHvmHuman);
+  el.hvmMachineStart.addEventListener("click", startHvmMachine);
+
+  function handleHvmEvent(ev){
+    switch (ev.type){
+      case "hvm_human_started":
+        el.status.textContent = "Human round — guess on the keypad until it opens.";
+        break;
+      case "hvm_human_attempt":
+        el.hvmHumanCount.textContent = String(ev.count);
+        break;
+      case "hvm_human_done":
+        hvmHumanRunning = false;
+        el.hvmHumanStart.disabled = false;
+        el.hvmHumanStop.disabled = true;
+        el.hvmMachineStart.disabled = false;
+        el.hvmHumanCount.textContent = String(ev.count);
+        el.status.textContent = "Human round done — " + ev.count + " attempts. Run the machine round next.";
+        break;
+      case "hvm_machine_started":
+        el.status.textContent = "Machine round running ...";
+        break;
+      case "hvm_machine_done":
+        el.hvmMachineCount.textContent = String(ev.count);
+        el.hvmMachineStart.disabled = false;
+        el.status.textContent = "Machine round done (no human count to compare against).";
+        break;
+      case "hvm_scoreboard": {
+        const { human, machine, winner, takeaway } = ev;
+        el.hvmHumanCount.textContent = String(human);
+        el.hvmMachineCount.textContent = String(machine);
+        if (winner === "human") el.hvmHumanCard.classList.add("winner");
+        if (winner === "machine") el.hvmMachineCard.classList.add("winner");
+        el.hvmTakeaway.textContent = takeaway;
+        el.hvmMachineStart.disabled = false;
+        el.status.textContent = "Done.";
+        break;
+      }
+    }
+  }
+
+  function postJson(path, payload){
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).then(async (r) => ({ ok: r.ok, body: r.ok ? null : await r.json().catch(() => ({})) }))
+      .catch((err) => ({ ok: false, body: { error: String(err) } }));
+  }
+  function showStartError(body){
+    el.error.classList.add("show");
+    el.errorDetail.textContent = (body && body.error) || "could not start";
+    el.status.textContent = "Could not start.";
+  }
 
   // ---- build the 4x10 tile grid once ----
   const tileEls = [];   // tileEls[pos][digit] = {root, bar, us}
@@ -334,6 +635,8 @@
 
   // ---- handle one SSE event from attack.recover() / the server ----
   function handleEvent(ev){
+    if (ev.type && ev.type.startsWith("keypad_")){ handleKeypadEvent(ev); return; }
+    if (ev.type && ev.type.startsWith("hvm_")){ handleHvmEvent(ev); return; }
     switch (ev.type){
       case "status":
         el.status.textContent = ev.message;
@@ -395,6 +698,8 @@
 
       case "error": {
         el.btn.disabled = false;
+        el.kpStart.disabled = false; el.kpStop.disabled = true; keypadRunning = false;
+        el.hvmHumanStart.disabled = false; el.hvmHumanStop.disabled = true; hvmHumanRunning = false;
         el.status.textContent = "Stopped.";
         el.error.classList.add("show");
         el.errorDetail.textContent = ev.message;
