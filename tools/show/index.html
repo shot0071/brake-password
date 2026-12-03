@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HackLock — Live Demo</title>
+<style>
+  /* Fully offline: system font stack only, no external fonts/CSS/JS/CDN. */
+  :root{
+    --bg:#0b0d12; --panel:#141824; --panel-2:#1b2030; --border:#2a3042;
+    --text:#eef1f8; --muted:#8893ab;
+    --accent:#4fd1c5; --accent-dim:#1f5a55;
+    --good:#3ddc84; --bad:#ff5c6c; --warn:#ffcf5c;
+    --bar-bg:#232942;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size:20px; line-height:1.4; padding:24px 32px 64px;
+  }
+  h1{ font-size:2.4rem; margin:0 0 4px; }
+  .subtitle{ color:var(--muted); margin:0 0 24px; font-size:1.1rem; }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:20px 24px; margin-bottom:24px;
+  }
+
+  /* ---- controls ---- */
+  .controls{ display:flex; flex-wrap:wrap; gap:18px 28px; align-items:flex-end; }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{ color:var(--muted); font-size:0.95rem; }
+  .field input[type=text], .field input[type=number]{
+    background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+    border-radius:8px; padding:10px 12px; font-size:1.1rem; font-family:inherit;
+    width:220px;
+  }
+  .toggle{ display:flex; align-items:center; gap:12px; cursor:pointer; user-select:none; }
+  .toggle input{ width:22px; height:22px; }
+  .toggle .mode-label{ font-weight:600; font-size:1.1rem; }
+  .toggle .mode-label.vuln{ color:var(--warn); }
+  .toggle .mode-label.safe{ color:var(--good); }
+
+  button#revealBtn{
+    background:var(--accent); color:#06231f; border:none; border-radius:12px;
+    padding:18px 32px; font-size:1.4rem; font-weight:700; cursor:pointer;
+    box-shadow:0 4px 0 var(--accent-dim);
+  }
+  button#revealBtn:disabled{ opacity:0.55; cursor:not-allowed; box-shadow:none; }
+  button#revealBtn:active:not(:disabled){ transform:translateY(2px); box-shadow:none; }
+
+  #statusLine{ margin-top:14px; color:var(--muted); font-size:1.05rem; min-height:1.4em; }
+
+  /* ---- big code display ---- */
+  .code-display{ display:flex; gap:18px; justify-content:center; margin:8px 0; }
+  .code-digit{
+    width:110px; height:140px; background:var(--panel-2); border:2px solid var(--border);
+    border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-size:4.5rem; font-weight:700; font-family:"Courier New", monospace;
+    color:var(--muted);
+  }
+  .code-digit.revealed{ color:var(--accent); border-color:var(--accent); }
+
+  /* ---- tiles grid: one row per PIN position, 10 digit tiles each ---- */
+  .grid-row{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .grid-row .row-label{ width:70px; flex:none; color:var(--muted); font-size:1rem; text-align:right; }
+  .tile{
+    flex:1; min-width:0; background:var(--panel-2); border:1px solid var(--border);
+    border-radius:10px; padding:8px 10px; position:relative; overflow:hidden;
+  }
+  .tile.winner{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) inset; }
+  .tile .digit{ font-size:1.3rem; font-weight:700; }
+  .tile .bar-track{ height:10px; background:var(--bar-bg); border-radius:5px; margin-top:6px; overflow:hidden; }
+  .tile .bar-fill{ height:100%; width:0%; background:var(--accent); transition:width .15s linear; }
+  .tile.winner .bar-fill{ background:var(--good); }
+  .tile .us{ color:var(--muted); font-size:0.8rem; margin-top:4px; }
+
+  /* ---- staircase chart ---- */
+  #chartWrap{ display:flex; justify-content:center; }
+  svg#chart{ background:var(--panel-2); border-radius:12px; }
+  .axis-label{ fill:var(--muted); font-size:13px; }
+  .chart-line{ fill:none; stroke:var(--accent); stroke-width:3; }
+  .chart-point{ fill:var(--accent); }
+
+  /* ---- outcome / error banners ---- */
+  .banner{
+    display:none; text-align:center; border-radius:16px; padding:28px; margin-bottom:24px;
+    font-size:2.2rem; font-weight:800;
+  }
+  .banner.show{ display:block; }
+  .banner.success{ background:#0e2a1c; color:var(--good); border:2px solid var(--good); }
+  .banner.neutral{ background:#1e1b33; color:var(--warn); border:2px solid var(--warn); }
+  .banner.error  { background:#2a1216; color:var(--bad);  border:2px solid var(--bad); }
+  .banner .sub{ font-size:1.1rem; font-weight:500; margin-top:8px; color:var(--text); }
+</style>
+</head>
+<body>
+  <h1>HackLock — Live Timing Demo</h1>
+  <p class="subtitle">Press the button, watch the board's own response time reveal (or fail to reveal) the code.</p>
+
+  <div class="panel controls">
+    <div class="field">
+      <label for="targetInput">Board target</label>
+      <input id="targetInput" type="text" value="serial:COM3:115200">
+    </div>
+    <div class="field">
+      <label for="samplesInput">Samples / digit</label>
+      <input id="samplesInput" type="number" min="3" max="50" value="10">
+    </div>
+    <label class="toggle">
+      <input id="hardenedToggle" type="checkbox">
+      <span class="mode-label vuln" id="modeLabel">VULNERABLE (leaky)</span>
+    </label>
+    <button id="revealBtn">Reveal the Code</button>
+  </div>
+  <div id="statusLine">Ready.</div>
+
+  <div id="errorBanner" class="banner error">
+    SERIAL DISCONNECTED
+    <div class="sub" id="errorDetail"></div>
+  </div>
+
+  <div class="panel">
+    <div class="code-display" id="codeDisplay"></div>
+  </div>
+
+  <div class="panel" id="tilesPanel">
+    <div id="tilesGrid"></div>
+  </div>
+
+  <div class="panel" id="chartPanel">
+    <div id="chartWrap"><svg id="chart" width="720" height="260"></svg></div>
+  </div>
+
+  <div id="outcomeBanner" class="banner">
+    <span id="outcomeText"></span>
+    <div class="sub" id="outcomeSub"></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const PIN_LEN = 4;
+  const DIGITS = "0123456789".split("");
+  const SCALE_START_US = 12000;   // initial bar-fill scale; grows automatically if exceeded
+
+  const el = {
+    target: document.getElementById("targetInput"),
+    samples: document.getElementById("samplesInput"),
+    hardened: document.getElementById("hardenedToggle"),
+    modeLabel: document.getElementById("modeLabel"),
+    btn: document.getElementById("revealBtn"),
+    status: document.getElementById("statusLine"),
+    error: document.getElementById("errorBanner"),
+    errorDetail: document.getElementById("errorDetail"),
+    code: document.getElementById("codeDisplay"),
+    tiles: document.getElementById("tilesGrid"),
+    chart: document.getElementById("chart"),
+    outcome: document.getElementById("outcomeBanner"),
+    outcomeText: document.getElementById("outcomeText"),
+    outcomeSub: document.getElementById("outcomeSub"),
+  };
+
+  // ---- fetch the server's default target once, pre-fill the field ----
+  fetch("/api/config").then(r => r.json()).then(cfg => {
+    if (cfg.target) el.target.value = cfg.target;
+  }).catch(() => {});
+
+  // ---- mode toggle label ----
+  function currentMode(){ return el.hardened.checked ? "safe" : "vuln"; }
+  function updateModeLabel(){
+    if (el.hardened.checked){
+      el.modeLabel.textContent = "HARDENED (constant-time)";
+      el.modeLabel.className = "mode-label safe";
+    } else {
+      el.modeLabel.textContent = "VULNERABLE (leaky)";
+      el.modeLabel.className = "mode-label vuln";
+    }
+  }
+  el.hardened.addEventListener("change", updateModeLabel);
+  updateModeLabel();
+
+  // ---- build the 4x10 tile grid once ----
+  const tileEls = [];   // tileEls[pos][digit] = {root, bar, us}
+  for (let pos = 0; pos < PIN_LEN; pos++){
+    const row = document.createElement("div");
+    row.className = "grid-row";
+    const label = document.createElement("div");
+    label.className = "row-label";
+    label.textContent = "pos " + (pos + 1);
+    row.appendChild(label);
+    tileEls.push([]);
+    for (const d of DIGITS){
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      tile.innerHTML =
+        '<div class="digit">' + d + '</div>' +
+        '<div class="bar-track"><div class="bar-fill"></div></div>' +
+        '<div class="us">&nbsp;</div>';
+      row.appendChild(tile);
+      tileEls[pos].push({
+        root: tile,
+        bar: tile.querySelector(".bar-fill"),
+        us: tile.querySelector(".us"),
+      });
+    }
+    el.tiles.appendChild(row);
+  }
+
+  // ---- build the 4 code-reveal boxes once ----
+  const codeBoxes = [];
+  for (let i = 0; i < PIN_LEN; i++){
+    const box = document.createElement("div");
+    box.className = "code-digit";
+    box.textContent = "_";
+    el.code.appendChild(box);
+    codeBoxes.push(box);
+  }
+
+  // ---- staircase chart (hand-drawn SVG, no chart library) ----
+  const CHART_W = 720, CHART_H = 260, PAD = 44;
+  let chartScaleUs = SCALE_START_US;
+  let chartPoints = [];   // [{x: correctPrefixLen, y: us}]
+
+  function chartXY(x, y){
+    const px = PAD + (x / PIN_LEN) * (CHART_W - 2 * PAD);
+    const py = CHART_H - PAD - (y / chartScaleUs) * (CHART_H - 2 * PAD);
+    return [px, py];
+  }
+
+  function redrawChart(){
+    const svg = el.chart;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const ns = "http://www.w3.org/2000/svg";
+
+    // axes
+    const axis = document.createElementNS(ns, "path");
+    axis.setAttribute("d",
+      `M ${PAD} ${PAD} L ${PAD} ${CHART_H - PAD} L ${CHART_W - PAD} ${CHART_H - PAD}`);
+    axis.setAttribute("stroke", "#39405a");
+    axis.setAttribute("fill", "none");
+    svg.appendChild(axis);
+
+    const xLabel = document.createElementNS(ns, "text");
+    xLabel.setAttribute("x", CHART_W / 2);
+    xLabel.setAttribute("y", CHART_H - 8);
+    xLabel.setAttribute("text-anchor", "middle");
+    xLabel.setAttribute("class", "axis-label");
+    xLabel.textContent = "correct leading digits";
+    svg.appendChild(xLabel);
+
+    const yLabel = document.createElementNS(ns, "text");
+    yLabel.setAttribute("x", 14);
+    yLabel.setAttribute("y", PAD - 10);
+    yLabel.setAttribute("class", "axis-label");
+    yLabel.textContent = "response time (us)";
+    svg.appendChild(yLabel);
+
+    if (chartPoints.length === 0) return;
+
+    const sorted = chartPoints.slice().sort((a, b) => a.x - b.x);
+    const d = sorted.map((p, i) => {
+      const [px, py] = chartXY(p.x, p.y);
+      return (i === 0 ? "M" : "L") + px + " " + py;
+    }).join(" ");
+    const line = document.createElementNS(ns, "path");
+    line.setAttribute("d", d);
+    line.setAttribute("class", "chart-line");
+    svg.appendChild(line);
+
+    for (const p of sorted){
+      const [px, py] = chartXY(p.x, p.y);
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", px); dot.setAttribute("cy", py); dot.setAttribute("r", 5);
+      dot.setAttribute("class", "chart-point");
+      svg.appendChild(dot);
+    }
+  }
+  redrawChart();
+
+  function addChartPoint(x, y){
+    chartPoints.push({x, y});
+    if (y > chartScaleUs) chartScaleUs = y * 1.1;
+    redrawChart();
+  }
+
+  // ---- bar scale (shared by all tiles; grows if a sample exceeds it) ----
+  let barScaleUs = SCALE_START_US;
+  function rescaleAllBars(){
+    for (let pos = 0; pos < PIN_LEN; pos++){
+      for (const d of DIGITS){
+        const rec = sampleData[pos][d];
+        if (rec != null) setBar(pos, d, rec);
+      }
+    }
+  }
+  function setBar(pos, digit, us){
+    const idx = DIGITS.indexOf(digit);
+    const t = tileEls[pos][idx];
+    const pct = Math.min(100, (us / barScaleUs) * 100);
+    t.bar.style.width = pct + "%";
+    t.us.textContent = us.toFixed(0) + " us";
+  }
+
+  // ---- per-run state ----
+  let sampleData = [];   // sampleData[pos][digit] = us  (reset each run)
+  let currentRunMode = "vuln";
+
+  function resetUI(){
+    el.error.classList.remove("show");
+    el.outcome.classList.remove("show", "success", "neutral");
+    chartPoints = [];
+    chartScaleUs = SCALE_START_US;
+    barScaleUs = SCALE_START_US;
+    sampleData = [];
+    for (let pos = 0; pos < PIN_LEN; pos++){
+      sampleData.push({});
+      for (const d of DIGITS){
+        const t = tileEls[pos][DIGITS.indexOf(d)];
+        t.root.classList.remove("winner");
+        t.bar.style.width = "0%";
+        t.us.innerHTML = "&nbsp;";
+      }
+    }
+    for (const box of codeBoxes){
+      box.textContent = "_";
+      box.classList.remove("revealed");
+    }
+    redrawChart();
+  }
+
+  // ---- handle one SSE event from attack.recover() / the server ----
+  function handleEvent(ev){
+    switch (ev.type){
+      case "status":
+        el.status.textContent = ev.message;
+        break;
+
+      case "mode_set":
+        currentRunMode = ev.mode;
+        el.status.textContent = "Running on " +
+          (ev.mode === "safe" ? "HARDENED" : "VULNERABLE") + " firmware ...";
+        break;
+
+      case "sample": {
+        const { position, digit, us } = ev;
+        sampleData[position][digit] = us;
+        if (us > barScaleUs){ barScaleUs = us * 1.1; rescaleAllBars(); }
+        else setBar(position, digit, us);
+        break;
+      }
+
+      case "position_done": {
+        const { position, digit, us } = ev;
+        // highlight the winning tile
+        const idx = DIGITS.indexOf(digit);
+        tileEls[position][idx].root.classList.add("winner");
+        // reveal that digit in the big code display
+        codeBoxes[position].textContent = digit;
+        codeBoxes[position].classList.add("revealed");
+        // staircase point: this candidate had (position + 1) correct leading digits
+        if (position === 0){
+          // baseline point x=0: the fastest sample at position 0 approximates
+          // "0 correct leading digits" (9 of the 10 tries there are fully wrong).
+          const vals = Object.values(sampleData[0]);
+          if (vals.length) addChartPoint(0, Math.min(...vals));
+        }
+        addChartPoint(position + 1, us);
+        el.status.textContent = `Position ${position + 1}: '${digit}' chosen.`;
+        break;
+      }
+
+      case "done": {
+        const { pin, answer } = ev;
+        el.btn.disabled = false;
+        el.status.textContent = "Run finished.";
+        el.outcome.classList.add("show");
+        if (answer === "OK"){
+          el.outcome.classList.add("success");
+          el.outcomeText.textContent = "CODE FOUND: " + pin;
+          el.outcomeSub.textContent =
+            "VULNERABLE firmware — response time alone revealed the code.";
+        } else {
+          el.outcome.classList.add("neutral");
+          el.outcomeText.textContent = "CODE NOT FOUND";
+          el.outcomeSub.textContent = currentRunMode === "safe"
+            ? "HARDENED firmware — timing is constant, so the attack cannot tell correct digits from wrong ones. This is the fix working."
+            : "The guess (" + pin + ") was wrong — try more samples per digit, or check the connection.";
+        }
+        break;
+      }
+
+      case "error": {
+        el.btn.disabled = false;
+        el.status.textContent = "Stopped.";
+        el.error.classList.add("show");
+        el.errorDetail.textContent = ev.message;
+        break;
+      }
+    }
+  }
+
+  // ---- open the live event stream once, for the whole page lifetime ----
+  function connectEvents(){
+    const es = new EventSource("/api/events");
+    es.onmessage = (e) => {
+      try { handleEvent(JSON.parse(e.data)); }
+      catch (err) { console.error("bad event", err, e.data); }
+    };
+    es.onerror = () => {
+      // EventSource retries automatically; just let the user know.
+      el.status.textContent = "Reconnecting to the dashboard server ...";
+    };
+  }
+  connectEvents();
+
+  // ---- the big button ----
+  el.btn.addEventListener("click", () => {
+    resetUI();
+    el.btn.disabled = true;
+    el.status.textContent = "Starting ...";
+    fetch("/api/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        target: el.target.value.trim(),
+        mode: currentMode(),
+        length: PIN_LEN,
+        samples: parseInt(el.samples.value, 10) || 10,
+      }),
+    }).then(async (r) => {
+      if (!r.ok){
+        const body = await r.json().catch(() => ({}));
+        el.btn.disabled = false;
+        el.error.classList.add("show");
+        el.errorDetail.textContent = body.error || ("HTTP " + r.status);
+        el.status.textContent = "Could not start.";
+      }
+      // on success the SSE stream carries all further progress
+    }).catch((err) => {
+      el.btn.disabled = false;
+      el.error.classList.add("show");
+      el.errorDetail.textContent = String(err);
+      el.status.textContent = "Could not reach the dashboard server.";
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -17,6 +17,12 @@
 //    - from the keypad: 4 digits, then '#' to confirm ('*' clears);
 //    - over Serial (used by the attack tool):  TRY 1234
 //
+//  Enrollment (audience can set a new code, kept only in RAM):
+//    - keypad 'C' starts enrollment: the next 4 digits then '#' become the
+//      new code (masked with '*' like normal entry); '*' cancels. The
+//      digits are never printed -- only "NEW CODE SET" is.
+//    - Serial command "RESET" restores the default code (1379).
+//
 //  Answers printed on Serial:  OK  (correct)   /   NO  (wrong)
 //
 //  Libraries (Arduino Library Manager):  Keypad , ESP32Servo
@@ -31,8 +37,10 @@
 // switch with keypad 'A'/'B' or Serial "MODE VULN" / "MODE SAFE".
 bool vulnerable = true;              // true = leaky (learning), false = constant-time (hardened)
 
-const char*    SECRET  = "1379";     // test PIN (change freely)
 const int      PIN_LEN = 4;          // PIN length
+const char*    DEFAULT_SECRET = "1379";       // used by the "RESET" Serial command
+char           secret[PIN_LEN + 1] = "1379";  // the CURRENT PIN -- RAM only, never persisted;
+                                               // starts as DEFAULT_SECRET, changeable via enrollment
 const uint32_t LEAK_US = 1500;       // extra time per correct digit, VULNERABLE only (makes the leak visible)
 const uint32_t RESP_US = 8000;       // fixed total answer time, HARDENED only (must be > worst-case check time)
 
@@ -63,13 +71,20 @@ Servo lockServo;
 char entry[16];
 int  entryLen = 0;
 
+// Enrollment: keypad 'C' starts it, next PIN_LEN digits + '#' set the new
+// code, '*' cancels. Separate buffer so an in-progress enrollment never
+// touches a normal entry (and vice versa).
+bool enrolling  = false;
+char enrollBuf[PIN_LEN];
+int  enrollLen  = 0;
+
 // ----------------------- PIN CHECK --------------------
 bool checkPin(const char* input) {
   if (vulnerable) {
     // UNSAFE on purpose: early exit + extra time per correct digit.
     // Response time grows with the number of correct leading digits.
     for (int i = 0; i < PIN_LEN; i++) {
-      if (input[i] != SECRET[i]) return false;   // early exit reveals timing
+      if (input[i] != secret[i]) return false;   // early exit reveals timing
       delayMicroseconds(LEAK_US);                // each correct digit costs +LEAK_US
     }
     return true;
@@ -77,7 +92,7 @@ bool checkPin(const char* input) {
     // SAFE: compare the whole PIN, no early exit, no data-dependent time.
     volatile uint8_t diff = 0;
     for (int i = 0; i < PIN_LEN; i++)
-      diff |= (uint8_t)(input[i] ^ SECRET[i]);
+      diff |= (uint8_t)(input[i] ^ secret[i]);
     return diff == 0;
   }
 }
@@ -163,8 +178,8 @@ void setup() {
 
   Serial.println("HackLock ready.");
   printMode();                         // announce the current (boot) mode
-  Serial.println("Keypad: 4 digits then '#'  (* = clear, A = vulnerable, B = hardened)");
-  Serial.println("Serial: TRY 1234  |  MODE VULN  |  MODE SAFE");
+  Serial.println("Keypad: 4 digits then '#'  (* = clear, A = vulnerable, B = hardened, C = enroll new code)");
+  Serial.println("Serial: TRY 1234  |  MODE VULN  |  MODE SAFE  |  RESET");
 }
 
 void loop() {
@@ -173,7 +188,26 @@ void loop() {
   // 1) Keypad (a human typing)
   char k = keypad.getKey();
   if (k) {
-    if (k == '#') {                      // confirm
+    if (enrolling) {                     // collecting a new code (see 'C' below)
+      if (k == '#') {                    // confirm the new code
+        if (enrollLen == PIN_LEN) {
+          memcpy(secret, enrollBuf, PIN_LEN);
+          secret[PIN_LEN] = '\0';
+          Serial.println("NEW CODE SET");   // never print the digits themselves
+        } else {
+          Serial.println("enrollment cancelled");   // too short, nothing changed
+        }
+        enrolling = false;
+        enrollLen = 0;
+      } else if (k == '*') {             // cancel enrollment
+        enrolling = false;
+        enrollLen = 0;
+        Serial.println("enrollment cancelled");
+      } else if (enrollLen < PIN_LEN) {
+        enrollBuf[enrollLen++] = k;
+        Serial.print("*");               // mask the typed digit, same as normal entry
+      }
+    } else if (k == '#') {               // confirm
       entry[entryLen] = '\0';
       if (entryLen >= PIN_LEN) handleAttempt(entry);
       entryLen = 0;
@@ -184,6 +218,9 @@ void loop() {
       setMode(true);
     } else if (k == 'B') {               // switch to hardened mode live
       setMode(false);
+    } else if (k == 'C') {               // start enrolling a new code
+      enrolling = true;
+      enrollLen = 0;
     } else if (entryLen < 15) {
       entry[entryLen++] = k;
       Serial.print("*");                 // mask the typed digit
@@ -202,6 +239,10 @@ void loop() {
       setMode(true);
     } else if (line == "MODE SAFE") {    // switch to hardened mode live
       setMode(false);
+    } else if (line == "RESET") {        // restore the default code
+      memcpy(secret, DEFAULT_SECRET, PIN_LEN);
+      secret[PIN_LEN] = '\0';
+      Serial.println("CODE RESET");
     }
   }
 }
