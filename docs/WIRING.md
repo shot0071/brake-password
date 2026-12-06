@@ -6,7 +6,7 @@ keypad has the usual 8-pin connector.
 
 ## Photo
 
-The lock wired up on a breadboard: ESP32, 4x4 keypad, SG90 servo and a red LED with a resistor. The enclosure is not built yet.
+The lock wired up on a breadboard, before it went into the enclosure: ESP32, 4x4 keypad, SG90 servo and a red LED with a resistor.
 
 ![HackLock wired on a breadboard](img/breadboard.jpg)
 

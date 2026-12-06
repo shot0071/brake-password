@@ -109,7 +109,7 @@ flowchart LR
     SV["SG90 servo, 180 degrees"]
     LDR["Red LED + 220 ohm"]
   end
-  ENC["Enclosure (OpenSCAD design)"]
+  ENC["Enclosure (3D printed, OpenSCAD design)"]
   PY ---|"USB serial, 115200 baud"| ARD
   ESP ---|"rows 13, 14, 27, 26 / cols 25, 33, 32, 23"| KP
   ESP ---|"GPIO 18 signal, 5V VIN power"| SV

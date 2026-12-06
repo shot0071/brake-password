@@ -143,7 +143,7 @@ fm_reserved2: ""
 | Práca bez internetu | firmvér, útok, emulátor, 3D stránka aj prezentácia bežia bez siete | three.js je priamo v repozitári (`tools/web3d/site/vendor`), dashboard `tools/show` nič nesťahuje |
 | Merateľný únik cez USB | rozdiel medzi pokusmi musí byť väčší ako šum sériovej linky | na doske rastie čas o 1,1 až 1,9 ms na každú správnu cifru, `measurements/RESULTS.md` |
 | Rovnaký čas v zabezpečenom režime | odpoveď nesmie závisieť od počtu správnych cifier | na doske 10,3 až 10,8 ms pri 0 až 3 správnych cifrách |
-| Krabička na tlač | parametrický model, ktorý sa dá upraviť a vytlačiť | `hardware/enclosure/krabicka_kolega.scad` v OpenSCAD |
+| Krabička na tlač | parametrický model, ktorý sa dá upraviť a vytlačiť, našu sme vytlačili | `hardware/enclosure/krabicka_kolega.scad` v OpenSCAD |
 | Rozsah útoku | útočíme len na vlastnú dosku s vlastným firmvérom | `docs/scope.md`, poznámka o rozsahu v `README.md` |
 
 Zámok nie je bezpečnostný výrobok. Nemá limit pokusov a klávesy na prepnutie režimu a zmenu kódu môže stlačiť ktokoľvek. Únik je v slabom režime naschvál zväčšený o 1,5 ms na každú správnu cifru, aby sa dal zmerať cez USB.

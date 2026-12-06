@@ -145,10 +145,10 @@ HackLock funguje na reálnej doske. Na slabom firmvéri zistíme PIN `1379` z č
 Čo funguje:
 - Klávesnica 4x4, servo SG90 zdvihne veko a červená LED sa rozsvieti pri zlom PIN.
 - Obe verzie kontroly PIN sú v jednom programe. Za chodu ich prepíname klávesom `A` (slabá) a `B` (zabezpečená). Klávesom `C` nastavíme nový kód.
+- Kryt je vytlačený a zámok je v ňom zložený a nastavený.
 - Skripty na meranie a útok, emulátor, živý dashboard pre projektor a interaktívna 3D stránka.
 
 Čo ešte nie je hotové:
-- Kryt je navrhnutý v OpenSCAD, ale na fotke dosky ešte nie je.
 - Bzučiak nie je osadený.
 - Režim s počítadlom taktov procesora a detektor človek proti automatu (ML, úroveň A) zatiaľ existujú len v pláne.
 - Zabezpečená verzia nebráni hrubej sile. Počet pokusov nie je obmedzený, takže všetkých 10 000 PIN sa dá vyskúšať.
@@ -158,7 +158,7 @@ HackLock funguje na reálnej doske. Na slabom firmvéri zistíme PIN `1379` z č
 2. **Top Level Architecture.** Notebook s Pythonom a ESP32 spojené cez USB sériovú linku. Diagram komponentov je v `projects/sdlc/03-Design`.
 3. **Solution Architecture.** ESP32 DevKit, klávesnica, servo na GPIO 18, červená LED na GPIO 21 a kryt. Diagram nasadenia a diagram tried firmvéru sú tiež v `03-Design`.
 4. **Analysis.** Namerali sme medián času odpovede pre 0 až 4 správne cifry (20 vzoriek na kandidáta). Rozbor je v `measurements/RESULTS.md`.
-5. **Design.** Parametrický kryt v OpenSCAD (175 × 105 × 80 mm, servo na osi pántu), model v Enterprise Architect a zapojenie v `docs/WIRING.md`.
+5. **Design.** Parametrický kryt v OpenSCAD (175 × 105 × 80 mm, servo na osi pántu), ktorý sme vytlačili, model v Enterprise Architect a zapojenie v `docs/WIRING.md`.
 6. **Implementation.** Firmvér `firmware/hacklock/hacklock.ino`, nástroje `tools/attack`, emulátor `tools/emulator`, dashboard `tools/show` a 3D stránka `tools/web3d`.
 7. **Verification & Testing.** Samotest na emulátore a merania na reálnej doske. Výsledky sú nižšie.
 8. **Operation.** Postup od nahratia firmvéru po útok je v `docs/USAGE.md`. Na prezentáciu slúži dashboard `tools/show`.
@@ -210,7 +210,7 @@ Výstupy z plánu:
 
 | Výstup | Stav |
 |---|---|
-| Funkčný hardvér | beží na doske, kryt čaká |
+| Funkčný hardvér | hotovo, aj s vytlačeným krytom |
 | Obe verzie firmvéru v repozitári | hotovo |
 | Emulátor, merací nástroj, ukážkové dáta a grafy | hotovo |
 | Dokumentácia | README, USAGE, WIRING, diagramy a model EA sú hotové, 7Ds sa dopĺňa |

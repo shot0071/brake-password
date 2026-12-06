@@ -142,7 +142,7 @@ fm_reserved2: ""
 | Útok aj oprava na jednej doske, prepínané jedným klávesom | Únik je naschvál zväčšený, skutočný rozdiel by bol desiatky nanosekúnd (odhad) |
 | Merania na skutočnej doske: schody v slabom režime, rovná čiara v zabezpečenom | Merania sú zo 16. 11., pred `PROBE` a prepínačom za behu |
 | Emulátor, takže celý postup sa dá vyskúšať bez hardvéru | Zámok nemá limit pokusov, hrubá sila trvá najviac asi 2 minúty (výpočet) |
-| Lacné bežné diely, asi 25 až 30 € podľa README | Krabička nie je vytlačená, model v EA nezodpovedá zapojeniu |
+| Lacné bežné diely, asi 25 až 30 € podľa README | Obrázky z modelu v EA treba znovu exportovať po oprave modelu |
 
 | Príležitosti | Hrozby |
 |---|---|

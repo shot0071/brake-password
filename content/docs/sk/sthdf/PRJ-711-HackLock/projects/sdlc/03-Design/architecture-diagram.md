@@ -145,7 +145,7 @@ Na notebooku beží Python 3 s knižnicou pyserial. V modeli sú to komponenty `
 ![Komponenty](./img/components.png)
 
 ## Nasadenie a zapojenie
-Notebook je s doskou ESP32 DevKit spojený káblom USB, sériová linka beží na 115200 baud. K doske je pripojená klávesnica 4x4, servo SG90 na GPIO 18 a červená LED na GPIO 21. Bzučiak nie je zapojený. Krabička je navrhnutá v OpenSCAD.
+Notebook je s doskou ESP32 DevKit spojený káblom USB, sériová linka beží na 115200 baud. K doske je pripojená klávesnica 4x4, servo SG90 na GPIO 18 a červená LED na GPIO 21. Bzučiak nie je zapojený. Všetko je zložené v krabičke vytlačenej podľa návrhu v OpenSCAD.
 
 Tento obrázok sme nakreslili podľa skutočného zapojenia. Model v Enterprise Architect ešte ukazuje aj diely, ktoré na doske nie sú.
 

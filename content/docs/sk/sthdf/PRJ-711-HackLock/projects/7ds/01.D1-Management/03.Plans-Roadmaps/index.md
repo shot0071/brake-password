@@ -146,8 +146,7 @@ Zámok na nepájivom poli, firmvér s dvoma režimami a prepínačom za behu, pr
 | Úloha | Prečo |
 |---|---|
 | Nové meranie na doske s `PROBE` a zapísaný útok na zabezpečený režim na doske | merania sú zo 16. 11., pred `PROBE`, a útok na zabezpečený režim na doske nie je zaznamenaný |
-| Vytlačiť a osadiť krabičku | zatiaľ je len model |
-| Opraviť diagramy v Enterprise Architect | ukazujú plánované diely, ktoré na doske nie sú, a orezaný priemer namiesto mediánu |
+| Znovu exportovať obrázky z modelu v Enterprise Architect | model sme opravili (zelená LED, bzučiak, medián), exportované obrázky ešte treba prekresliť |
 | Limit pokusov | hrubá sila funguje aj v zabezpečenom režime |
 | Režim s počítadlom taktov procesora | meranie skutočného, nezväčšeného rozdielu |
 | Rozpoznanie automatického hádania pomocou strojového učenia | rozšírenie na známku A podľa `docs/scope.md` |

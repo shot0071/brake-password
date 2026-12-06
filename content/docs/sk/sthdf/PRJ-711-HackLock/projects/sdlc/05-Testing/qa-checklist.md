@@ -151,7 +151,7 @@ Body 0 až 9 sú z plánu projektu (`docs/hacklock-context.md`, časť 5), krit�
 | 5 | Únik viditeľný (histogramy pre 0 a 3 správne cifry oddelené o viac ako 3σ) | čiastočne | schody namerané na doske, histogramy s 3σ sme nerobili |
 | 6 | Útok nájde PIN 5-krát z 5 | čiastočne | na doske je zaznamenaný 1 úspešný beh (`measurements/run-recover.log`), na emulátore prešiel každý beh, ktorý sme spustili |
 | 7 | Obrana funguje | čiastočne | na doske je čas rovný, útok na zabezpečený režim na doske nie je zaznamenaný, na emulátore útok zlyhá |
-| 8 | Krabička | čiastočne | model v OpenSCAD hotový, tlač nie je potvrdená |
+| 8 | Krabička | hotové | vytlačená, zámok je v nej zložený, model v OpenSCAD |
 | 9 | Strojové učenie s presnosťou nad 90 % | nehotové | len plán |
 
 ## Kritériá úspechu

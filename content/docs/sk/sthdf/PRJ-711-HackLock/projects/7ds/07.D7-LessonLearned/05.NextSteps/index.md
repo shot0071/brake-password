@@ -138,10 +138,9 @@ fm_reserved2: ""
 # Next Steps
 
 1. Zmerať dosku znova s `PROBE` a zapísať aj útok na zabezpečený režim.
-2. Vytlačiť a osadiť krabičku.
-3. Opraviť model v Enterprise Architect: plánované diely, ktoré na doske nie sú, a orezaný priemer.
-4. Zapnúť GitHub Pages pre 3D stránku.
-5. Dať súpravu postaviť niekomu mimo tímu.
-6. Rozhodnúť o limite pokusov, režime s počítadlom taktov a strojovom učení.
+2. Znovu exportovať obrázky z opraveného modelu v Enterprise Architect.
+3. Zapnúť GitHub Pages pre 3D stránku.
+4. Dať súpravu postaviť niekomu mimo tímu.
+5. Rozhodnúť o limite pokusov, režime s počítadlom taktov a strojovom učení.
 
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

@@ -141,7 +141,7 @@ Rozsah projektu (`docs/scope.md`) určuje päť výstupov do januára. Dátumy s
 
 | Výstup | Stav | Podľa gitu |
 |---|---|---|
-| Funkčný zámok | na nepájivom poli funguje, krabička je navrhnutá, tlač nie je potvrdená | fotka zapojenia 16. 11., krabička v OpenSCAD 2. 12. |
+| Funkčný zámok | funguje na doske aj vo vytlačenej krabičke | fotka zapojenia 16. 11., krabička v OpenSCAD 2. 12. |
 | Oba režimy firmvéru v repozitári | hotové, od 23. 11. v jednom firmvéri s prepínačom za behu | prvý náčrt pre Wokwi 19. 10., firmvér 2. 11., prepínač 23. 11. |
 | Emulátor a nástroj na meranie s dátami a grafmi | hotové | nástroje 2. 11., merania na doske a `selftest.py` 16. 11. |
 | Dokumentácia (README, 7Ds, návod na stavbu) | hotová | diagramy 26. a 31. 10., stránky kurzu 6. 12. |
