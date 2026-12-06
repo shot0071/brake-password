@@ -1,6 +1,6 @@
 # HackLock
 
-An educational keypad lock built on an ESP32, used to teach **side-channel security** in a hands-on way. The firmware ships in two versions — a deliberately weak one and a hardened one — so students can see, measure, and then close a real timing leak on physical hardware.
+An educational keypad lock built on an ESP32, used to teach **side-channel security** in a hands-on way. The firmware has two modes, a deliberately weak one and a hardened one, so students can see, measure, and then close a real timing leak on physical hardware.
 
 Course project for **Systémové myslenie v IT (SMVIT)**, STU FIIT Bratislava, 2026/2027.
 
@@ -10,7 +10,7 @@ Built on the [STHDF class template](https://github.com/06-STH-Projects/2026_sthd
 
 ## What it is
 
-HackLock is a small box with a keypad. You type a PIN; if it is correct, a servo opens the lid and an LED turns green. The interesting part is *how* the firmware checks the PIN:
+HackLock is a small box with a keypad. You type a PIN. If it is correct, a servo opens the lid. A wrong PIN lights the red LED. The interesting part is *how* the firmware checks the PIN:
 
 - The **learning (weak) firmware** compares the entered PIN against the secret one character by character and reacts as soon as the first wrong character appears. This makes the device's response time depend on how many leading characters were correct — a classic **timing side channel**.
 - The **hardened firmware** checks the whole PIN in constant time, so the response time no longer leaks information.
@@ -123,7 +123,7 @@ On the keypad, `A` selects the weak mode, `B` the constant-time mode and `C` set
 | Buzzer | ~€1 |
 | **Total** | **~€25-30** |
 
-Enclosure is 3D-printed or laser-cut in the faculty FabLab.
+The enclosure is designed in OpenSCAD for 3D printing (`hardware/enclosure/`).
 
 ---
 
@@ -133,10 +133,10 @@ Before the parts arrive, the whole concept can be explored in software. The emul
 
 ```bash
 cd tools/emulator
-python emulator.py
+python emulator.py --mode vulnerable
 ```
 
-See `tools/emulator/README.md` for options.
+Start it with `--mode hardened` for the constant-time lock. The other options and the attack commands are in [docs/USAGE.md](docs/USAGE.md).
 
 ---
 

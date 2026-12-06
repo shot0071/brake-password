@@ -9,6 +9,8 @@
 - Tool: `tools/attack/attack.py`, `recover` and `measure` subcommands, 20 samples per candidate.
 - Self-test (`tools/attack/selftest.py`) was run first against the desktop emulator and passed all checks, confirming the experiment logic is correct before touching the real board.
 
+> **Note (added 2026-12-06):** these runs were made on 2026-11-16 (commit `7f00f63`), before the runtime mode switch (2026-11-23) and before the `PROBE` command existed (2026-12-03), so the tool scanned with `TRY` and the mode was chosen with `#define VULNERABLE`. Today the mode is switched with keypad `A`/`B`, serial `MODE VULN`/`MODE SAFE` or `attack.py --mode vuln|safe`. The comparison itself did not change: `checkPin()` in `firmware/hacklock/hacklock.ino` at `7f00f63` and now has the same two loops and the same `LEAK_US = 1500`, `RESP_US = 8000` and `PIN_LEN = 4`. The only differences in it are `#if VULNERABLE` replaced by the runtime flag `if (vulnerable)` and the constant `SECRET` replaced by the RAM array `secret[]` used for code enrollment.
+
 ## PIN recovered
 
 `tools/attack/attack.py --target serial:COM3:115200 recover --length 4` against the vulnerable

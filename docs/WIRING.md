@@ -18,9 +18,7 @@ The lock wired up on a breadboard: ESP32, 4x4 keypad, SG90 servo and a red LED w
 | 4x4 membrane keypad | PIN entry | EUR 1-2 |
 | SG90 micro servo | opens the lid | EUR 2-3 |
 | Red LED | "denied" | ~ EUR 0.1 |
-| Green LED *(optional)* | "granted" | ~ EUR 0.1 |
-| 2x 220 ohm resistor | one per LED | ~ EUR 0.1 |
-| Active buzzer *(optional)* | beeps | ~ EUR 1 |
+| 220 ohm resistor | for the red LED | ~ EUR 0.1 |
 | Breadboard + jumper wires | — | EUR 3-5 |
 
 ## Pinout (this is the single source of truth - code and wiring match it)
@@ -67,29 +65,18 @@ GPIO 21  ->  220 ohm resistor  ->  LED long leg (anode)
 LED short leg (cathode)  ->  GND
 ```
 
-### Green LED "granted" (optional) -> ESP32
-```
-GPIO 19  ->  220 ohm resistor  ->  LED long leg (anode)
-LED short leg (cathode)  ->  GND
-```
-
-### Buzzer (optional) -> ESP32
-Active buzzer, so no resistor needed.
-```
-Buzzer +  ->  GPIO 5
-Buzzer -  ->  GND
-```
-
-## Turning the optional parts off
-If you do not wire the green LED or the buzzer, open
-`firmware/hacklock/hacklock.ino` and set the pin to `-1`:
+## Unused outputs in the firmware
+The sketch still switches two outputs that our build does not use, GPIO 19
+(`LED_GREEN`) and GPIO 5 (`BUZZER`). Nothing is connected to them. If you want
+the firmware to leave those pins alone, set both to `-1` in
+`firmware/hacklock/hacklock.ino`:
 
 ```cpp
-const int LED_GREEN = -1;   // green LED not connected
-const int BUZZER    = -1;   // buzzer not connected
+const int LED_GREEN = -1;   // unused output
+const int BUZZER    = -1;   // unused output
 ```
 
-The red LED and the servo are required; the rest are optional.
+The keypad, the servo and the red LED are all you need.
 
 ## Quick wiring map
 
@@ -99,8 +86,6 @@ The red LED and the servo are required; the rest are optional.
   keypad C1..C4 ---> 25 33 32 23
   servo signal  ---> 18         servo V+ -> 5V,  servo GND -> GND
   red LED       ---> 21 -[220]-|>|- GND
-  green LED     ---> 19 -[220]-|>|- GND   (optional)
-  buzzer        ---> 5  --------[#]- GND  (optional)
 ```
 
 ## Safety / scope

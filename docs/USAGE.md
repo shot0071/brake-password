@@ -72,8 +72,8 @@ digits = more time) and a flat line for the hardened one.
 
 ### 3. Try it by hand
 - Open **Serial Monitor** at **115200** baud. You should see `HackLock ready.`
-- On the keypad type `1379` then `#`. The green LED lights and the servo opens.
-- A wrong PIN lights the red LED.
+- On the keypad type `1379` then `#`. The servo opens the lid.
+- A wrong PIN lights the red LED for 200 ms.
 
 ### 4. Run the attack over Serial
 Close the Serial Monitor first (only one program can use the port).
@@ -120,7 +120,11 @@ from the real board.
 ```
 PC -> lock:   TRY 1379\n
 lock -> PC:   OK      (correct)   or   NO   (wrong)
+
+PC -> lock:   PROBE 1379\n      (same timing, never moves the servo or the LED)
+lock -> PC:   RESULT OK <us>   or   RESULT NO <us>
 ```
+`attack.py` scans with `PROBE` and sends a single `TRY` at the end to verify the PIN.
 On the keypad: 4 digits then `#` to confirm, `*` to clear.
 
 ## Tuning the demo

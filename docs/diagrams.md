@@ -92,7 +92,7 @@ flowchart LR
 
 ## Deployment and wiring
 
-Physical nodes and GPIO pins. Dashed elements are planned (green LED, buzzer).
+Physical nodes and GPIO pins of our build.
 
 ```mermaid
 flowchart LR
@@ -102,25 +102,19 @@ flowchart LR
   end
   subgraph ESP["Device: ESP32 DevKit (WROOM, 240 MHz)"]
     ARD["Execution env: Arduino-ESP32 core"]
-    SK["Artifact: HackLock sketch (VULNERABLE 1 or 0)"]
+    SK["Artifact: HackLock sketch (mode A or B at runtime)"]
   end
   subgraph PER["Peripherals on breadboard"]
     KP["4x4 membrane keypad"]
     SV["SG90 servo, 180 degrees"]
     LDR["Red LED + 220 ohm"]
-    LG["Green LED GPIO 19 (planned)"]
-    BZ["Passive buzzer GPIO 22 (planned)"]
   end
-  ENC["Enclosure (3D print / FabLab)"]
+  ENC["Enclosure (OpenSCAD design)"]
   PY ---|"USB serial, 115200 baud"| ARD
   ESP ---|"rows 13, 14, 27, 26 / cols 25, 33, 32, 23"| KP
   ESP ---|"GPIO 18 signal, 5V VIN power"| SV
   ESP ---|"GPIO 21"| LDR
-  ESP -.-|"GPIO 19"| LG
-  ESP -.-|"GPIO 22"| BZ
   PER ---|"mounted in"| ENC
-  classDef plan stroke-dasharray:4 3
-  class LG,BZ plan
 ```
 
 ## Sequence: timing attack on the learning (vulnerable) firmware
@@ -131,20 +125,21 @@ Each correct leading digit adds about 1.5 ms to the response, so the digit with 
 sequenceDiagram
   actor An as Analyst
   participant SC as AttackScript
-  participant FW as Firmware (VULNERABLE 1)
+  participant FW as Firmware (vulnerable mode, key A)
   An->>SC: run attack
   loop position 1 to PIN_LEN
     loop digit 0 to 9
-      loop SAMPLES times (30)
-        SC->>FW: TRY candidate (t0 starts)
+      loop samples times (15)
+        SC->>FW: PROBE candidate (t0 starts)
         FW->>FW: compare, early exit on first wrong digit
         Note over FW: +1.5 ms per correct leading digit
-        FW-->>SC: OK or NO (t1 stops)
+        FW-->>SC: RESULT line (t1 stops)
       end
-      SC->>SC: trimmed mean of fastest half
+      SC->>SC: median of the samples
     end
     SC->>SC: keep digit with the largest time
   end
+  SC->>FW: TRY recovered PIN (once, may open the lid)
   SC-->>An: recovered PIN
 ```
 
@@ -156,18 +151,18 @@ Same script and protocol. The constant-time comparison and the fixed 8 ms respon
 sequenceDiagram
   actor An as Analyst
   participant SC as AttackScript
-  participant FW as Firmware (VULNERABLE 0)
+  participant FW as Firmware (hardened mode, key B)
   An->>SC: run the same attack
   loop position 1 to PIN_LEN
     loop digit 0 to 9
-      loop SAMPLES times (30)
-        SC->>FW: TRY candidate (t0 starts)
+      loop samples times (15)
+        SC->>FW: PROBE candidate (t0 starts)
         FW->>FW: start = micros()
         FW->>FW: XOR all PIN_LEN characters, no early exit
         FW->>FW: busy-wait until 8000 us have passed
-        FW-->>SC: OK or NO (t1 stops)
+        FW-->>SC: RESULT line (t1 stops)
       end
-      SC->>SC: trimmed mean (about 8 ms for every digit)
+      SC->>SC: median (about 8 ms for every digit)
     end
     SC->>SC: largest time is noise, keeps a wrong digit
   end
@@ -176,7 +171,7 @@ sequenceDiagram
 
 ## State machine of the lock
 
-Current firmware behaviour. `delay()` blocks the main loop in `Granted` and `Denied`.
+Current firmware behaviour. The servo and the LED are switched off later in `loop()`, so the main loop never waits. `PROBE` runs the same check without `Granted` or `Denied`.
 
 ```mermaid
 stateDiagram-v2
@@ -191,7 +186,7 @@ stateDiagram-v2
   Verifying --> Granted : checkPin true
   Verifying --> Denied : checkPin false
   Granted --> Idle : after 1500 ms
-  Denied --> Idle : after 300 ms
+  Denied --> Idle : after 200 ms
   note right of Granted
     entry: print OK, servo 90
     exit: servo 0
@@ -204,4 +199,4 @@ stateDiagram-v2
 
 ---
 
-*Planned* parts (green LED, buzzer, cycle-counter mode, ML detector) are drawn dashed because they are not in the code yet.
+*Planned* parts (cycle-counter mode, ML detector) are drawn dashed because they are not in the code yet. The buzzer is not fitted.
