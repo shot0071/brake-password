@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "01.D1 Management"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Ciele, míľniky, rozhodnutia, evidencia práce a publikovanie výsledkov HackLocku."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "management", "hacklock"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,16 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# D2 – Motivation
+# D1 – Management
 
-Stakeholderi, dôvody a dopady.
+Projekt sme robili traja: Nazar firmvér a bezpečnosť, Mykola výrobu a krabičku, Viktor dokumentáciu, 7Ds, diagramy a 3D stránku. Prácu sme koordinovali cez git a rozdelené roly.
 
----
+- [Goals & Expectations](./01.Goals-Expectation/index.md): cieľ projektu a kritériá úspechu.
+- [Plans & Milestones](./02.Plans-Milestones/index.md): výstupy z rozsahu projektu a ich stav.
+- [Plans & Roadmaps](./03.Plans-Roadmaps/index.md): čo je hotové a čo ešte zostáva.
+- [Decisions](./04.Decisions/index.md): rozhodnutia, princípy, pravidlá, SWOT, riziká a opatrenia.
+- [Work Activities Evidence](./05.WorkActivitiesEvidence/index.md): commity podľa ľudí a oblastí.
+- [Reportings](./06.Reportings/index.md): priebeh projektu po týždňoch.
+- [Publishing](./07.Publishing/index.md): kde sú výsledky zverejnené.
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../index.md)

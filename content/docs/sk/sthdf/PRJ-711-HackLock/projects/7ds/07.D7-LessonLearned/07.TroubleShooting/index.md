@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "07.TroubleShooting"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Problémy, na ktoré sme pri HackLocku narazili, a ich riešenia."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "lessons-learned", "troubleshooting"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,14 @@ fm_reserved2: ""
 
 # Troubleshooting
 
-Sekcia **Troubleshooting** – vyplňte obsah podľa potreby.
+| Problém | Príčina | Riešenie |
+|---|---|---|
+| Doska sa reštartuje, keď sa pohne servo | servo na 5 V z USB stiahne napätie (brown-out) | servo z vlastného zdroja 5 V, spoločná zem (`docs/WIRING.md`) |
+| Výsledky vyzerajú ako zo slabého režimu, hoci bol zapnutý `B` | otvorenie sériového portu dosku reštartuje a tá štartuje v slabom režime | `attack.py --mode safe` |
+| Port je obsadený | otvorený Serial Monitor v Arduino IDE | zatvoriť ho, port môže mať len jeden program |
+| Útok raz trafí a raz nie | šum na USB | viac opakovaní, `--samples` |
+| Klávesy sú na zlých miestach | iné poradie riadkov a stĺpcov na module | prehodiť skupiny vodičov alebo upraviť `keys` vo firmvéri |
+| Docusaurus 3.10 sa nespustí | voľba `future.experimental_faster` v `docusaurus.config.ts` | voľbu sme odstránili (commit `600a11a`) |
+| Docusaurus na Linuxe nenájde stránky 7Ds | priečinok `7Ds`, v `sidebars.ts` `7ds` | rovnaký názov v `sidebars.ts` |
 
----
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "04.Proposals"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Návrhy na zlepšenie HackLocku."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "lessons-learned", "proposals"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,9 @@ fm_reserved2: ""
 
 # Proposals
 
-Sekcia **Proposals** – vyplňte obsah podľa potreby.
+- Po niekoľkých zlých pokusoch na chvíľu zablokovať zámok, aby hrubá sila prestala fungovať.
+- Presunúť bzučiak z GPIO 5 na pin, ktorý ESP32 pri štarte nečíta, alebo ho vo firmvéri vypnúť.
+- V `attack.py measure` zapisovať do stĺpca `answer` len `OK` alebo `NO` aj pri odpovedi `RESULT` z dosky.
+- Do 3D stránky načítať nové merania z dosky, keď vzniknú.
 
----
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

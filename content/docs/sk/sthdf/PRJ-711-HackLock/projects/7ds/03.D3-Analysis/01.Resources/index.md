@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "01.Resources"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Diely, rozpočet, softvér a zdroje, z ktorých je HackLock postavený."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "analysis", "resources"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,31 @@ fm_reserved2: ""
 
 # Resources
 
-Ľudia, čas, financie a iné zdroje.
+## Diely a cena
 
----
+| Diel | Cena podľa README |
+|---|---|
+| ESP32 DevKit | 5 až 8 € |
+| membránová klávesnica 4x4 | 1 až 2 € |
+| servo SG90 | 2 až 3 € |
+| LED, odpory, káble, nepájivé pole | 3 až 5 € |
+| bzučiak | asi 1 € (na našej doske nie je osadený) |
+| spolu podľa README | asi 25 až 30 € |
+
+Zapojenie a piny sú v `docs/WIRING.md`.
+
+## Softvér a nástroje
+
+Arduino IDE s jadrom ESP32 a knižnicami Keypad a ESP32Servo, Python 3 s pyserial a matplotlib, OpenSCAD, Enterprise Architect, Wokwi a šablóna kurzu s Docusaurom. Podrobne na stránke [Used Technologies](../../../sdlc/04-Implementation/used-technologies.md).
+
+## Zdroje k skutočným útokom
+
+Overené 6. decembra 2026, zoznam s citátmi je v `docs/talk/SOURCES.md`:
+
+- Brumley a Boneh, [Remote Timing Attacks are Practical](https://www.usenix.org/legacy/event/sec03/tech/brumley/brumley_html/index.html), USENIX Security 2003
+- [Free60, Timing Attack](https://free60.org/Timing_Attack/) (komunitná wiki) a [MITRE EMB3D TID-330](https://emb3d.mitre.org/threats/TID-330), Xbox 360
+- [Keyczar advisory](https://groups.google.com/g/keyczar-discuss/c/VXHsoJSLKhM), máj 2009
+- [openid-security](https://lists.openid.net/pipermail/openid-security/2010-July/001160.html), júl 2010
+- [Meltdown](https://meltdownattack.com/meltdown.pdf), [Spectre](https://meltdownattack.com/spectre.pdf), [GoFetch](https://www.usenix.org/conference/usenixsecurity24/presentation/chen-boru)
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "02.Plans Milestones"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Výstupy z rozsahu projektu HackLock, kedy vznikli podľa gitu a čo z nich chýba."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "management", "milestones"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,16 @@ fm_reserved2: ""
 
 # Plans & Milestones
 
-Sekcia **Plans & Milestones** – vyplňte obsah podľa potreby.
+Rozsah projektu (`docs/scope.md`) určuje päť výstupov do januára. Dátumy sú dni, keď sa daná vec objavila v gite.
 
----
+| Výstup | Stav | Podľa gitu |
+|---|---|---|
+| Funkčný zámok | na nepájivom poli funguje, krabička je navrhnutá, tlač nie je potvrdená | fotka zapojenia 16. 11., krabička v OpenSCAD 2. 12. |
+| Oba režimy firmvéru v repozitári | hotové, od 23. 11. v jednom firmvéri s prepínačom za behu | prvý náčrt pre Wokwi 19. 10., firmvér 2. 11., prepínač 23. 11. |
+| Emulátor a nástroj na meranie s dátami a grafmi | hotové | nástroje 2. 11., merania na doske a `selftest.py` 16. 11. |
+| Dokumentácia (README, 7Ds, návod na stavbu) | hotová | diagramy 26. a 31. 10., stránky kurzu 6. 12. |
+| Pitch (5 až 7 minút) a záverečná prezentácia (10 až 12 minút) | prezentácia je v 3D stránke | 6. 12. |
+
+Navyše oproti rozsahu vznikla 3D stránka (2. 12.), dashboard pre projektor (3. 12.) a nastavenie nového kódu klávesom `C` (3. 12.).
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

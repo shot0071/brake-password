@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "06.Reportings"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Priebeh projektu HackLock po týždňoch podľa histórie gitu."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "management", "report"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,18 @@ fm_reserved2: ""
 
 # Reportings
 
-Sekcia **Reportings** – vyplňte obsah podľa potreby.
+Týždne sú podľa kalendára, počty sú commity bez zlučovacích.
 
----
+| Týždeň | Commity | Čo pribudlo |
+|---|---:|---|
+| 28. 9. až 4. 10. | 1 | Mykola založil repozitár. |
+| 19. až 25. 10. | 5 | Prvý náčrt firmvéru pre Wokwi so slabou aj zabezpečenou kontrolou, README, rozsah projektu a odhad ceny. |
+| 26. 10. až 1. 11. | 8 | Prechod na šablónu kurzu, sekcie kurzu, diagramy z Enterprise Architect na stránkach, oprava spúšťania Docusauru. |
+| 2. až 8. 11. | 2 | Firmvér, emulátor, nástroje na meranie, súbory pre Wokwi, parameter `--secret`. |
+| 16. až 22. 11. | 6 | Merania na doske, `selftest.py`, riadok `RESULT`, `live.py` a `monitor.py`, fotka zapojenia. |
+| 23. až 29. 11. | 1 | Prepínanie režimu za behu. |
+| 30. 11. až 6. 12. | 14 | Krabička v OpenSCAD, 3D stránka, nový kód klávesom `C`, `PROBE`, dashboard pre projektor, model v Enterprise Architect, prezentácia v 3D stránke, overené zdroje, stránky kurzu. |
+
+V týždni od 9. do 15. novembra nie je v gite žiadny commit.
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

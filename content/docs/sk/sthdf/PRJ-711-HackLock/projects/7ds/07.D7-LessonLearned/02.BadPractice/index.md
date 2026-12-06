@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "02.BadPractice"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Chyby, ktoré sme v projekte HackLock urobili, a ako sme ich opravili."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "lessons-learned", "bad-practice"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,12 @@ fm_reserved2: ""
 
 # Bad Practice
 
-Sekcia **Bad Practice** – vyplňte obsah podľa potreby.
+| Čo sme spravili zle | Čo sa stalo | Oprava |
+|---|---|---|
+| Firmvér porovnával len prvé 4 znaky a dĺžku nekontroloval | `13790` otvoril zámok, našli sme to pri kontrole kódu | `timedCheck` vyžaduje presne 4 znaky |
+| Útok skenoval príkazom `TRY` | pri správnej cifre na poslednej pozícii sa pohlo servo a čas skočil o 31 ms (`measurements/run-recover.log`) | príkaz `PROBE` s rovnakým časovaním bez serva |
+| Bzučiak je vo firmvéri na GPIO 5 | ESP32 tento pin číta pri štarte, pripojený bzučiak môže štart ovplyvniť | bzučiak nie je osadený, pin treba zmeniť alebo vypnúť |
+| Dokumentácia zaostala za kódom | po prepínači za behu ešte opisovala `#define VULNERABLE`, zelenú LED a orezaný priemer | zosúladené 6. 12. 2026, platí kód |
+| Priečinok `7Ds` a v nastavení Docusauru `7ds` | na Linuxe sa stránka nezostavila, lebo názvy súborov rozlišujú veľké a malé písmená | opravené v `sidebars.ts` (commit `600a11a`) |
 
----
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

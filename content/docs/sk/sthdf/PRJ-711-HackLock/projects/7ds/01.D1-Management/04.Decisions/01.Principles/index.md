@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "01.Principles"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Zásady, podľa ktorých sme v projekte HackLock rozhodovali."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "decisions", "principles"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,11 @@ fm_reserved2: ""
 
 # Principles
 
-Sekcia **Principles** – vyplňte obsah podľa potreby.
+1. Útočíme len na vlastné zariadenie s vlastným firmvérom.
+2. Pri každom čísle píšeme, či je namerané, simulované alebo odhadnuté.
+3. Keď sa dokument a kód nezhodujú, platí kód a dokument opravíme.
+4. Všetko ide spustiť bez internetu: firmvér, útok, emulátor, dashboard aj 3D stránka.
+5. Jednoduchá mechanika: jedno servo a veko.
+6. Tvrdenia o skutočných útokoch berieme len z overených zdrojov v `docs/talk/SOURCES.md`.
 
----
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../../index.md)

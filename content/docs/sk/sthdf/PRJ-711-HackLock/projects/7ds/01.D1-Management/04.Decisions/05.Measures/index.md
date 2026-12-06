@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "05.Measures"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Opatrenia, ktoré sme v projekte HackLock naozaj zaviedli, a čo riešia."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "decisions", "measures"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,16 @@ fm_reserved2: ""
 
 # Measures
 
-Sekcia **Measures** – vyplňte obsah podľa potreby.
+| Opatrenie | Čo rieši | Kde je |
+|---|---|---|
+| `LEAK_US = 1500` v slabom režime | únik je merateľný cez USB | `firmware/hacklock/hacklock.ino` |
+| Medián z opakovaní (`--samples 15`) | šum a občasné oneskorené odpovede | `timed_median` v `tools/attack/attack.py` |
+| Porovnanie bez skorého konca a čakanie do `RESP_US = 8000` | obrana proti časovému útoku | `checkPin` a `timedCheck` vo firmvéri |
+| Kontrola dĺžky vstupu | `13790` už neotvorí | `timedCheck` |
+| `PROBE` | skenovanie nepohne servom | firmvér, `attack.py` |
+| `--mode vuln` a `--mode safe` | doska po otvorení portu štartuje v slabom režime | `attack.py`, `tools/show` |
+| Výstupy bez čakania (`serviceOutputs`) | servo a LED nezdržia odpoveď | firmvér |
+| Emulátor a `selftest.py` | metóda overená pred prácou s doskou | `tools/emulator`, `tools/attack` |
+| Poznámka v `measurements/RESULTS.md` | jasné, na akom firmvéri merania vznikli | `measurements/RESULTS.md` |
 
----
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../../index.md)

@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "01.StakeholderAnalysis"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Kto s HackLockom pracuje, čo potrebuje a čo mu projekt dáva."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "motivation", "stakeholders"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,12 @@ fm_reserved2: ""
 
 # Stakeholder Analysis
 
-Sekcia **Stakeholder Analysis** – vyplňte obsah podľa potreby.
+| Kto | Čo potrebuje | Čo mu dávame |
+|---|---|---|
+| Študent na hodine | vidieť útok aj opravu, nie len o nich čítať | zámok s klávesmi `A` a `B`, útok, ktorý nájde PIN, 3D stránku s kurzom v deviatich kapitolách |
+| Učiteľ | ukážku bez nahrávania firmvéru a bez internetu | prepínač režimu za behu, dashboard pre projektor, prezentáciu v prehliadači |
+| Spolužiaci v tíme | jasné rozdelenie práce a pravidlá v repozitári | roly, `CLAUDE.md`, oddelené vetvy `main` a `feature/template` |
+| Vyučujúci predmetu SMVIT | odovzdané sekcie kurzu, SDLC a 7Ds | stránky v `content/docs/sk/sthdf/PRJ-711-HackLock/` |
+| Ten, kto súpravu postaví znova | zoznam dielov, zapojenie, firmvér, postup | `docs/WIRING.md`, `docs/USAGE.md`, emulátor na vyskúšanie bez dosky |
 
----
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

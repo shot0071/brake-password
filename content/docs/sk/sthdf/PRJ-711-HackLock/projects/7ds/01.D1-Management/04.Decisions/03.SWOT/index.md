@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "03.SWOT"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Silné a slabé stránky, príležitosti a hrozby projektu HackLock."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "decisions", "swot"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,17 @@ fm_reserved2: ""
 
 # SWOT
 
-Sekcia **SWOT** – vyplňte obsah podľa potreby.
+| Silné stránky | Slabé stránky |
+|---|---|
+| Útok aj oprava na jednej doske, prepínané jedným klávesom | Únik je naschvál zväčšený, skutočný rozdiel by bol desiatky nanosekúnd (odhad) |
+| Merania na skutočnej doske: schody v slabom režime, rovná čiara v zabezpečenom | Merania sú zo 16. 11., pred `PROBE` a prepínačom za behu |
+| Emulátor, takže celý postup sa dá vyskúšať bez hardvéru | Zámok nemá limit pokusov, hrubá sila trvá najviac asi 2 minúty (výpočet) |
+| Lacné bežné diely, asi 25 až 30 € podľa README | Krabička nie je vytlačená, model v EA nezodpovedá zapojeniu |
 
----
+| Príležitosti | Hrozby |
+|---|---|
+| Rovnakú chybu mali Xbox 360, Keyczar a knižnice OpenID (`docs/talk/SOURCES.md`), téma je známa | Servo pri pohybe môže dosku reštartovať (brown-out) |
+| Súprava pre školské laboratóriá | Bzučiak by v zapojení podľa firmvéru sedel na GPIO 5, ktorý ESP32 číta pri štarte |
+| Rozšírenie o počítadlo taktov a strojové učenie | Ktokoľvek pri klávesnici zmení režim aj kód |
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../../index.md)

@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "06.HowTo"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Krátke postupy pre najčastejšie úlohy s HackLockom."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "lessons-learned", "how-to"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,27 @@ fm_reserved2: ""
 
 # How To
 
-Sekcia **How To** – vyplňte obsah podľa potreby.
+Útok na emulátor, v dvoch termináloch:
 
----
+```bash
+cd tools/emulator && python emulator.py --mode vulnerable
+cd tools/attack && python attack.py --target tcp:127.0.0.1:5555 recover --length 4
+```
+
+Útok na dosku v zabezpečenom režime:
+
+```bash
+python attack.py --target serial:COM3:115200 recover --length 4 --mode safe
+```
+
+Graf z dvoch meraní:
+
+```bash
+python plot.py slaby.csv zabezpeceny.csv --labels slaby zabezpeceny --out graf.png
+```
+
+3D stránka a prezentácia: `python3 -m http.server -d tools/web3d/site 8000` a `http://localhost:8000/#/talk`.
+
+Celý postup je na stránkach [Setup Instructions](../../../sdlc/04-Implementation/setup-instructions.md) a [User Guide](../../../sdlc/08-Documentation/user-guide.md).
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

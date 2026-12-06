@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "06.D6 Verification Testing"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Čo sme na HackLocku overili, s odkazmi na testy a výsledky v SDLC."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "testing", "hacklock"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,10 @@ fm_reserved2: ""
 
 # D6 – Verification & Testing
 
-Overenie kvality a testovanie.
+Na skutočnej doske čas v slabom režime rastie po schodoch o 1,1 až 1,9 ms na každú správnu cifru a útok našiel `1379`. Zabezpečený režim je rovný okolo 10,4 ms. Na emulátore prešli všetky kontroly `selftest.py`.
 
----
+![Namerané na doske: slabý režim (vulnerable) a zabezpečený (hardened)](./img/namerane-na-doske.png)
+
+Podrobnosti: [Test Results](../../sdlc/05-Testing/test-results.md), [Test Cases](../../sdlc/05-Testing/test-cases.md) a [QA Checklist](../../sdlc/05-Testing/qa-checklist.md).
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../index.md)

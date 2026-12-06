@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "03.Plans Roadmaps"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Čo je na HackLocku hotové a čo ešte zostáva urobiť."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "management", "roadmap"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,22 @@ fm_reserved2: ""
 
 # Plans & Roadmaps
 
-Sekcia **Plans & Roadmaps** – vyplňte obsah podľa potreby.
+## Hotové
 
----
+Zámok na nepájivom poli, firmvér s dvoma režimami a prepínačom za behu, príkazy `TRY`, `PROBE`, `MODE` a `RESET`, nový kód klávesom `C`, útok a meranie v Pythone, emulátor, `selftest.py`, merania na doske, dashboard `tools/show`, 3D stránka s prezentáciou, model krabičky v OpenSCAD, model v Enterprise Architect a stránky kurzu.
+
+## Zostáva
+
+| Úloha | Prečo |
+|---|---|
+| Nové meranie na doske s `PROBE` a zapísaný útok na zabezpečený režim na doske | merania sú zo 16. 11., pred `PROBE`, a útok na zabezpečený režim na doske nie je zaznamenaný |
+| Vytlačiť a osadiť krabičku | zatiaľ je len model |
+| Opraviť diagramy v Enterprise Architect | ukazujú plánované diely, ktoré na doske nie sú, a orezaný priemer namiesto mediánu |
+| Limit pokusov | hrubá sila funguje aj v zabezpečenom režime |
+| Režim s počítadlom taktov procesora | meranie skutočného, nezväčšeného rozdielu |
+| Rozpoznanie automatického hádania pomocou strojového učenia | rozšírenie na známku A podľa `docs/scope.md` |
+| Overiť, že súpravu postaví niekto mimo tímu | posledné kritérium úspechu |
+
+Termíny pri týchto úlohách v repozitári nie sú, preto ich neuvádzame.
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

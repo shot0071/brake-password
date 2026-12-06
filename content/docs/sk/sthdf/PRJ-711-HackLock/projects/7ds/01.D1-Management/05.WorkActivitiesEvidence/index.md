@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "05.WorkActivitiesEvidence"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Commity v repozitári HackLock podľa ľudí a oblastí, spočítané skriptom z gitu."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "management", "evidence", "git"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,27 @@ fm_reserved2: ""
 
 # Work Activities Evidence
 
-Záznamy o aktivitách, skriptoch a výstupoch.
+Čísla sú z `git log --no-merges` na vetve `feature/template` k 6. decembru 2026. Skript priradil každý zmenený súbor k oblasti podľa priečinka a pri každom človeku spočítal, v koľkých commitoch sa danej oblasti dotkol. Jeden commit môže patriť do viacerých oblastí. Okrem toho sú v histórii 3 zlučovacie commity.
 
----
+| Človek | Commity | Oblasti (počet commitov) |
+|---|---:|---|
+| Viktor Hutsuliak | 21 | dokumentácia 12, 3D stránka 6, stránky kurzu 4, šablóna kurzu 4, krabička a modely 1 |
+| Nazar Bohach | 14 | firmvér 9, nástroje útoku 9, dokumentácia 7, merania 5, dashboard 2 |
+| Mykola Malesh | 2 | dokumentácia 2 (založenie repozitára a README) |
+| Spolu | 37 | |
+
+Commity nemerajú všetku prácu. Zapojenie a merania na doske sa v gite objavia ako jeden commit. Krabičku `hardware/enclosure/krabicka_kolega.scad` navrhol Mykola, do repozitára ju pridal Viktor v commite `c852218`.
+
+## Výstupy
+
+| Výstup | Kde |
+|---|---|
+| firmvér | `firmware/hacklock/hacklock.ino` |
+| útok, meranie, emulátor, dashboard | `tools/attack`, `tools/emulator`, `tools/show` |
+| merania a grafy | `measurements/` |
+| krabička a modely dielov | `hardware/` |
+| 3D stránka a prezentácia | `tools/web3d/site` |
+| diagramy | `docs/diagrams.md`, `docs/uml/HackLock.qea` |
+| návody | `docs/USAGE.md`, `docs/WIRING.md` |
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../../index.md)

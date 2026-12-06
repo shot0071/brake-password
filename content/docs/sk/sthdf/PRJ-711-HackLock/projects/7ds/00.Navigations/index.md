@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "00.Navigations"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Mapa všetkých disciplín 7Ds v projekte HackLock."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["7ds", "hacklock", "navigation"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 19:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,38 +137,17 @@ fm_reserved2: ""
 
 # Navigations
 
-Tento priečinok predstavuje základnú **kostru frameworku 7Ds** –  
-od riadenia a motivácie až po poučenia a zdroje.
-
-Každá disciplína má vlastný priečinok s `index.md` a podpriečinkami pre jednotlivé oblasti.  
-Použi túto mapu ako hlavný navigačný prehľad celého SDLC / 7Ds cyklu.
-
----
+HackLock je kódový zámok s ESP32, ktorý v slabom režime prezradí PIN časom odpovede a v zabezpečenom režime nie. Útočíme len na vlastné zariadenie. Projekt opisujeme dvakrát: fázy vývoja sú v [SDLC](../../sdlc/index.md), riadenie projektu, motivácia, analýza a poučenia sú tu v 7Ds. Pri návrhu, implementácii a testovaní 7Ds len odkazuje na SDLC, aby sa text neopakoval.
 
 ## 📂 Hlavné disciplíny
-
-| # | Disciplína | Popis |
+| # | Disciplína | Čo tam nájdeš |
 |---|-------------|--------|
-| 1️⃣ | [**D1 – Management**](../01.D1-Management/index.md) | Ciele, plány, rozhodnutia a evidencia práce. |
-| 2️⃣ | [**D2 – Motivation**](../02.D2-Motivation/index.md) | Stakeholderi, dôvody, vízia a hnacia sila projektu. |
-| 3️⃣ | [**D3 – Analysis**](../03.D3-Analysis/index.md) | Zdroje, analýzy, vstupy a východiská riešenia. |
-| 4️⃣ | [**D4 – Design**](../04.D4-Design/index.md) | Návrh architektúry, procesov, komponentov a vizuálov. |
-| 5️⃣ | [**D5 – Implementation**](../05.D5-Implementation/index.md) | Realizácia návrhu, vývoj a integrácia riešenia. |
-| 6️⃣ | [**D6 – Verification & Testing**](../06.D6-Verification-Testing/index.md) | Overenie kvality a testovanie riešenia. |
-| 7️⃣ | [**D7 – Lessons Learned**](../07.D7-LessonLearned/index.md) | Získané poznatky, odporúčania a spätná väzba. |
+| 1️⃣ | [**D1 – Management**](../01.D1-Management/index.md) | ciele, míľniky, rozhodnutia, evidencia práce, publikovanie |
+| 2️⃣ | [**D2 – Motivation**](../02.D2-Motivation/index.md) | pre koho zámok robíme a čo od neho potrebujú |
+| 3️⃣ | [**D3 – Analysis**](../03.D3-Analysis/index.md) | diely, rozpočet, nástroje a zdroje |
+| 4️⃣ | [**D4 – Design**](../04.D4-Design/index.md) | návrh zámku a protokolu |
+| 5️⃣ | [**D5 – Implementation**](../05.D5-Implementation/index.md) | firmvér, nástroje a 3D stránka |
+| 6️⃣ | [**D6 – Verification & Testing**](../06.D6-Verification-Testing/index.md) | merania na doske a testy na emulátore |
+| 7️⃣ | [**D7 – Lessons Learned**](../07.D7-LessonLearned/index.md) | čo sa osvedčilo, čo nie a čo ďalej |
 
-
----
-
-## 🧩 Doplnkové sekcie
-
-- [00.Navigations](../00.Navigations/index.md) – centrálna mapa s odkazmi naprieč dokumentáciou.  
-- [Docusaurus Guide](../01.D1-Management/02.Strategy/Docusaurus-Guide/Guide_Intro.md) – odporúčania pre písanie dokumentácie.  
-- [HowTo a Troubleshooting](../07.D7-LessonLearned/06.HowTo/index.md) – praktické mini-návody.  
-
----
-
-
-
----
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../index.md)
