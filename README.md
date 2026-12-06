@@ -2,7 +2,7 @@
 
 An educational keypad lock built on an ESP32, used to teach **side-channel security** in a hands-on way. The firmware ships in two versions — a deliberately weak one and a hardened one — so students can see, measure, and then close a real timing leak on physical hardware.
 
-Course project for **Systémové myslenie v IT a digitálna fabrikácia (STHDF)**, STU FIIT Bratislava, 2026/2027.
+Course project for **Systémové myslenie v IT (SMVIT)**, STU FIIT Bratislava, 2026/2027.
 
 Built on the [STHDF class template](https://github.com/06-STH-Projects/2026_sthdf_class_template) (clean clone, project history preserved).
 
@@ -82,6 +82,17 @@ Opening `index.html` by double click does not work, because the browser blocks l
 The attack on the page is a simulation that runs in the browser. To attack the emulator or the real board, use the Python tools described in [docs/USAGE.md](docs/USAGE.md).
 
 You only need to rebuild the model after changing a file in `hardware/`. That needs OpenSCAD. See [tools/web3d/README.md](tools/web3d/README.md).
+
+### Present it
+
+The same page holds our presentation. Start the server as above and open <http://localhost:8000/#/talk>, or press **Present** in the top bar. The slides use the live 3D model, keypad and attack, so you do not have to switch between PowerPoint and a demo.
+
+- The talk opens in Slovak. **EN** switches to English, and the page remembers the choice.
+- There are two paths through the same deck. It starts with a title slide (what HackLock is, the course and the team). **Pitch** has 9 slides and the full talk has 15. Press `P` to switch.
+- Arrows, Space, PageUp and PageDown move through the slides and their steps. Home and End jump to the start and the end. For full screen use the browser's own F11. On a touch screen, swipe.
+- Every slide has its own address, for example `#/talk/10.0`, so reloading or the back button keeps your place.
+- For a PDF, open the browser's print dialog and save as PDF. Each slide of the chosen path becomes one 16:9 page.
+- The live slides are a simulation. For the real board, switch to `tools/show` (next section). The sources for every real-world attack on the slides are in [docs/talk/SOURCES.md](docs/talk/SOURCES.md).
 
 ---
 

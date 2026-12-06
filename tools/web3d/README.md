@@ -10,6 +10,7 @@ Six views sit in the top bar. Each has its own address (`#/bench`, `#/leak` and 
 - **Real scale** (`#/scale`) puts the unamplified early-exit difference, an estimate in CPU cycles, next to the USB noise and our 1.5 ms pause. It also works out how many samples an attack would need without the pause.
 - **Parts** (`#/parts`) has a card for each part, which flies the camera to it, and the wiring table.
 - **Learn** (`#/learn/<chapter>`) is the course. It has nine chapters, on the keypad, the ESP32 and the PIN check, the servo and lid, the red LED, wiring and power, the leak, the attack, the fix and the honest limits. Each chapter has a goal, an explanation, a 3D view, a task, experiment cards with a "Try it" button and two questions. The browser keeps your progress in `localStorage` (`hacklock.learn.v1`) when it is allowed to. All lesson text lives in `site/js/content.js`, so it can be translated.
+- **Presentation** (`#/talk/<slide>.<step>`, the **Present** button in the top bar) is our talk, built into the page. It opens in Slovak and **EN** switches to English. It opens with a title slide about the project, the course and the team. Two paths go through the same deck: **Pitch** (9 slides) and the full talk (15 slides, with a short overview of what comes next), switched with `P`. Arrows, Space, PageUp and PageDown step through, Home and End jump to the ends, full screen is the browser's F11, and touch screens can swipe. The slides scale to the window, and a slide that still does not fit scrolls inside itself. The live slides move the page's own 3D view, keypad and attack charts into the slide and give them back afterwards. Printing (save as PDF) gives one 16:9 page per slide of the chosen path. Real-world claims on the slides come only from `docs/talk/SOURCES.md`. For the real board, use `tools/show` (`python server.py --target serial:COM3:115200 --port 8001`).
 
 Labels on the page say where a number comes from. `SIM` is simulated, `EST` is our estimate, `MEAS` was measured on the board and `ASSUMED` is a guess about the wiring.
 
@@ -41,6 +42,9 @@ tools/web3d/
     ├── img/                   # logo icon and favicon, cropped from docs/img/logo/HackLock.png
     ├── js/app.js              # router, scene, interface, charts, attack, Learn (ES module, three.js is a global)
     ├── js/content.js          # lesson chapters and experiments (text only, translatable)
+    ├── js/talk.js             # the presentation: slides, steps, paths, keys, print
+    ├── js/talk-content.js     # slide text in Slovak and English, incidents and sources
+    ├── css/talk.css           # slide layout on a 1600 x 900 frame, phone layout, print to PDF
     ├── js/physics.js          # lid, SG90 and 5 V rail model, no DOM (runs in Node too)
     ├── js/timing.js           # response-time model of both firmwares, averaging, Monte Carlo
     ├── js/measured.js         # copy of measurements/board-*.csv (real samples)
