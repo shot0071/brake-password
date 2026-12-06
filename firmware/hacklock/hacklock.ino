@@ -16,6 +16,14 @@
 //  PIN entry:
 //    - from the keypad: 4 digits, then '#' to confirm ('*' clears);
 //    - over Serial (used by the attack tool):  TRY 1234
+//    - over Serial, measure-only (no actuation, used while scanning
+//      candidates so the servo/LED never disturbs the timing):  PROBE 1234
+//
+//  Enrollment (audience can set a new code, kept only in RAM):
+//    - keypad 'C' starts enrollment: the next 4 digits then '#' become the
+//      new code (masked with '*' like normal entry); '*' cancels. The
+//      digits are never printed -- only "NEW CODE SET" is.
+//    - Serial command "RESET" restores the default code (1379).
 //
 //  Answers printed on Serial:  OK  (correct)   /   NO  (wrong)
 //
@@ -31,8 +39,10 @@
 // switch with keypad 'A'/'B' or Serial "MODE VULN" / "MODE SAFE".
 bool vulnerable = true;              // true = leaky (learning), false = constant-time (hardened)
 
-const char*    SECRET  = "1379";     // test PIN (change freely)
 const int      PIN_LEN = 4;          // PIN length
+const char*    DEFAULT_SECRET = "1379";       // used by the "RESET" Serial command
+char           secret[PIN_LEN + 1] = "1379";  // the CURRENT PIN -- RAM only, never persisted;
+                                               // starts as DEFAULT_SECRET, changeable via enrollment
 const uint32_t LEAK_US = 1500;       // extra time per correct digit, VULNERABLE only (makes the leak visible)
 const uint32_t RESP_US = 8000;       // fixed total answer time, HARDENED only (must be > worst-case check time)
 
@@ -63,13 +73,20 @@ Servo lockServo;
 char entry[16];
 int  entryLen = 0;
 
+// Enrollment: keypad 'C' starts it, next PIN_LEN digits + '#' set the new
+// code, '*' cancels. Separate buffer so an in-progress enrollment never
+// touches a normal entry (and vice versa).
+bool enrolling  = false;
+char enrollBuf[PIN_LEN];
+int  enrollLen  = 0;
+
 // ----------------------- PIN CHECK --------------------
 bool checkPin(const char* input) {
   if (vulnerable) {
     // UNSAFE on purpose: early exit + extra time per correct digit.
     // Response time grows with the number of correct leading digits.
     for (int i = 0; i < PIN_LEN; i++) {
-      if (input[i] != SECRET[i]) return false;   // early exit reveals timing
+      if (input[i] != secret[i]) return false;   // early exit reveals timing
       delayMicroseconds(LEAK_US);                // each correct digit costs +LEAK_US
     }
     return true;
@@ -77,7 +94,7 @@ bool checkPin(const char* input) {
     // SAFE: compare the whole PIN, no early exit, no data-dependent time.
     volatile uint8_t diff = 0;
     for (int i = 0; i < PIN_LEN; i++)
-      diff |= (uint8_t)(input[i] ^ SECRET[i]);
+      diff |= (uint8_t)(input[i] ^ secret[i]);
     return diff == 0;
   }
 }
@@ -118,9 +135,10 @@ void denyLock() {
   redOffAt = millis() + 200;            // turn the LED off later (non-blocking)
 }
 
-// Run one attempt. In HARDENED mode the whole attempt is padded to a
-// fixed duration so the answer time carries no information.
-void handleAttempt(const char* candidate) {
+// Shared by TRY and PROBE so both measure identically. In HARDENED mode the
+// whole check is padded to a fixed duration so the answer time carries no
+// information.
+bool timedCheck(const char* candidate, uint32_t* dtOut) {
   // The input must be exactly PIN_LEN long: otherwise "1379" and "137999"
   // would both pass (the check only looks at the first PIN_LEN digits).
   // The length is attacker-chosen, not secret, so this guard leaks nothing.
@@ -131,13 +149,35 @@ void handleAttempt(const char* candidate) {
   if (!vulnerable) {
     while ((uint32_t)(micros() - t0) < RESP_US) { /* constant duration */ }
   }
-  if (ok) openLock(); else denyLock();
-  // Extra, easy-to-parse summary after OK/NO (one line, "RESULT <OK|NO> <us>").
-  // The OK/NO line above is left untouched, so attack.py and live.py are unaffected.
+  *dtOut = dt;
+  return ok;
+}
+
+void printResult(bool ok, uint32_t dt) {
+  // Extra, easy-to-parse summary (one line, "RESULT <OK|NO> <us>"), printed
+  // by both TRY and PROBE. attack.py and live.py only read this line.
   Serial.print("RESULT ");
   Serial.print(ok ? "OK" : "NO");
   Serial.print(' ');
   Serial.println(dt);
+}
+
+// Run one attempt that ACTUATES (servo/LED/buzzer) -- used by the keypad and
+// by "TRY" over Serial, for the physical demo and the final reveal.
+void handleAttempt(const char* candidate) {
+  uint32_t dt;
+  bool ok = timedCheck(candidate, &dt);
+  if (ok) openLock(); else denyLock();      // print the OK/NO line + actuate
+  printResult(ok, dt);
+}
+
+// Measure-only probe for "PROBE" over Serial: identical timing to TRY, but
+// never touches the servo/LEDs/buzzer, so scanning candidates doesn't
+// disturb the timing of the next measurement.
+void handleProbe(const char* candidate) {
+  uint32_t dt;
+  bool ok = timedCheck(candidate, &dt);
+  printResult(ok, dt);
 }
 
 // ----------------------- MODE SWITCH ------------------
@@ -163,8 +203,8 @@ void setup() {
 
   Serial.println("HackLock ready.");
   printMode();                         // announce the current (boot) mode
-  Serial.println("Keypad: 4 digits then '#'  (* = clear, A = vulnerable, B = hardened)");
-  Serial.println("Serial: TRY 1234  |  MODE VULN  |  MODE SAFE");
+  Serial.println("Keypad: 4 digits then '#'  (* = clear, A = vulnerable, B = hardened, C = enroll new code)");
+  Serial.println("Serial: TRY 1234  |  PROBE 1234  |  MODE VULN  |  MODE SAFE  |  RESET");
 }
 
 void loop() {
@@ -173,7 +213,26 @@ void loop() {
   // 1) Keypad (a human typing)
   char k = keypad.getKey();
   if (k) {
-    if (k == '#') {                      // confirm
+    if (enrolling) {                     // collecting a new code (see 'C' below)
+      if (k == '#') {                    // confirm the new code
+        if (enrollLen == PIN_LEN) {
+          memcpy(secret, enrollBuf, PIN_LEN);
+          secret[PIN_LEN] = '\0';
+          Serial.println("NEW CODE SET");   // never print the digits themselves
+        } else {
+          Serial.println("enrollment cancelled");   // too short, nothing changed
+        }
+        enrolling = false;
+        enrollLen = 0;
+      } else if (k == '*') {             // cancel enrollment
+        enrolling = false;
+        enrollLen = 0;
+        Serial.println("enrollment cancelled");
+      } else if (enrollLen < PIN_LEN) {
+        enrollBuf[enrollLen++] = k;
+        Serial.print("*");               // mask the typed digit, same as normal entry
+      }
+    } else if (k == '#') {               // confirm
       entry[entryLen] = '\0';
       if (entryLen >= PIN_LEN) handleAttempt(entry);
       entryLen = 0;
@@ -184,6 +243,9 @@ void loop() {
       setMode(true);
     } else if (k == 'B') {               // switch to hardened mode live
       setMode(false);
+    } else if (k == 'C') {               // start enrolling a new code
+      enrolling = true;
+      enrollLen = 0;
     } else if (entryLen < 15) {
       entry[entryLen++] = k;
       Serial.print("*");                 // mask the typed digit
@@ -198,10 +260,18 @@ void loop() {
       String pin = line.substring(4);
       pin.trim();
       handleAttempt(pin.c_str());
+    } else if (line.startsWith("PROBE ")) {   // same timing as TRY, no actuation
+      String pin = line.substring(6);
+      pin.trim();
+      handleProbe(pin.c_str());
     } else if (line == "MODE VULN") {    // switch to vulnerable mode live
       setMode(true);
     } else if (line == "MODE SAFE") {    // switch to hardened mode live
       setMode(false);
+    } else if (line == "RESET") {        // restore the default code
+      memcpy(secret, DEFAULT_SECRET, PIN_LEN);
+      secret[PIN_LEN] = '\0';
+      Serial.println("CODE RESET");
     }
   }
 }

@@ -4,6 +4,9 @@
 #
 #  Talks to the lock (real board over Serial, or the emulator
 #  over TCP) using the firmware protocol:  "TRY <pin>" -> OK/NO.
+#  Scanning (recover/measure) uses "PROBE <pin>" instead -- identical
+#  timing, but never actuates the servo/LEDs/buzzer, so the physical
+#  demo and the final verification TRY stay clean of mid-scan actuation.
 #  It measures how long each answer takes and uses that to:
 #
 #    recover : guess the PIN one digit at a time, from timing alone
@@ -35,8 +38,15 @@ class TcpTransport:
         self.f = self.sock.makefile("rwb", buffering=0)
 
     def try_pin(self, candidate):
-        """Send one TRY and return (answer, elapsed_seconds)."""
-        msg = f"TRY {candidate}\n".encode()
+        """Send one TRY (actuates the lock) and return (answer, elapsed_seconds)."""
+        return self._send_and_time("TRY", candidate)
+
+    def probe(self, candidate):
+        """Send one PROBE (measure-only, no actuation) and return (answer, elapsed_seconds)."""
+        return self._send_and_time("PROBE", candidate)
+
+    def _send_and_time(self, verb, candidate):
+        msg = f"{verb} {candidate}\n".encode()
         t0 = time.perf_counter()
         self.f.write(msg)
         resp = self.f.readline()
@@ -66,8 +76,16 @@ class SerialTransport:
         self.ser.reset_input_buffer()
 
     def try_pin(self, candidate):
+        """Send one TRY (actuates the lock) and return (answer, elapsed_seconds)."""
+        return self._send_and_time("TRY", candidate)
+
+    def probe(self, candidate):
+        """Send one PROBE (measure-only, no actuation) and return (answer, elapsed_seconds)."""
+        return self._send_and_time("PROBE", candidate)
+
+    def _send_and_time(self, verb, candidate):
         self.ser.reset_input_buffer()
-        msg = f"TRY {candidate}\n".encode()
+        msg = f"{verb} {candidate}\n".encode()
         t0 = time.perf_counter()
         self.ser.write(msg)
         resp = self.ser.readline()      # reads up to the first OK/NO line
@@ -105,18 +123,24 @@ def open_target(spec):
 
 
 # ----------------------- timing helpers -------------------
-def timed_median(dev, candidate, samples):
-    """Median elapsed time (seconds) for a candidate, over N samples."""
+def timed_median(dev, candidate, samples, use_probe=True):
+    """Median elapsed time (seconds) for a candidate, over N samples.
+
+    Uses PROBE (measure-only, no actuation) by default, so scanning many
+    candidates never opens the lock / moves the servo and disturbs timing.
+    Pass use_probe=False to actuate (e.g. the final verification TRY).
+    """
     times = []
     answer = "NO"
+    attempt = dev.probe if use_probe else dev.try_pin
     for _ in range(samples):
-        answer, dt = dev.try_pin(candidate)
+        answer, dt = attempt(candidate)
         times.append(dt)
     return statistics.median(times), answer
 
 
 # ----------------------- recover --------------------------
-def recover(dev, length, digits, samples, filler):
+def recover(dev, length, digits, samples, filler, on_event=None):
     """
     Guess the PIN digit by digit.
 
@@ -124,7 +148,19 @@ def recover(dev, length, digits, samples, filler):
     digit in that position (padding the rest with a fixed filler), and keep
     the digit whose answer is consistently the SLOWEST -- on the leaky
     firmware that is the correct one, because a correct digit costs extra time.
+
+    on_event(dict), if given, is called with live progress so a caller (e.g.
+    the presentation dashboard in tools/show/) can follow along without
+    reimplementing this loop or the transport:
+      {"type": "sample",       "position": i, "digit": d, "us": float}
+      {"type": "position_done","position": i, "digit": d, "us": float,
+                                "margin_us": float, "prefix": str}
+      {"type": "done", "pin": str, "answer": "OK"|"NO"}
     """
+    def emit(ev):
+        if on_event:
+            on_event(ev)
+
     known = ""
     print(f"Recovering a {length}-digit PIN  (digits={digits}, {samples} samples/try)\n")
     for pos in range(length):
@@ -133,6 +169,7 @@ def recover(dev, length, digits, samples, filler):
             candidate = known + d + (filler * (length - pos - 1))
             med, _ = timed_median(dev, candidate, samples)
             scores.append((med, d))
+            emit({"type": "sample", "position": pos, "digit": d, "us": med * 1e6})
         scores.sort(reverse=True)                    # slowest first
         best_med, best_d = scores[0]
         runner_med, _    = scores[1]
@@ -140,11 +177,14 @@ def recover(dev, length, digits, samples, filler):
         known += best_d
         print(f"  position {pos + 1}: '{best_d}'  "
               f"({best_med * 1e6:8.1f} us, +{margin:6.1f} us over 2nd)   prefix={known}")
+        emit({"type": "position_done", "position": pos, "digit": best_d,
+              "us": best_med * 1e6, "margin_us": margin, "prefix": known})
 
     print(f"\nRecovered PIN candidate: {known}")
     answer, _ = dev.try_pin(known)
     print(f"Verification: TRY {known} -> {answer}  "
           f"({'correct' if answer == 'OK' else 'wrong - try more samples or check wiring'})")
+    emit({"type": "done", "pin": known, "answer": answer})
     return known
 
 
@@ -182,7 +222,7 @@ def measure(dev, length, samples, out, filler, secret=None):
     rows = []
     for k, cand in candidates:
         for _ in range(samples):
-            answer, dt = dev.try_pin(cand)
+            answer, dt = dev.probe(cand)         # measure-only, never actuates
             rows.append({"correct_prefix": k, "candidate": cand,
                          "answer": answer, "elapsed_us": round(dt * 1e6, 2)})
 

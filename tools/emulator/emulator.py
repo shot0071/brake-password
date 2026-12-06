@@ -89,6 +89,12 @@ def serve(host: str, port: int, mode: str) -> None:
                         candidate = line[4:].strip()
                         ok = handle_attempt(candidate, mode)
                         f.write(b"OK\n" if ok else b"NO\n")
+                    elif line.upper().startswith("PROBE "):
+                        # No physical outputs in the emulator anyway, so a
+                        # probe is identical to a try -- same timing, same reply.
+                        candidate = line[6:].strip()
+                        ok = handle_attempt(candidate, mode)
+                        f.write(b"OK\n" if ok else b"NO\n")
                     elif line.upper() in ("QUIT", "EXIT"):
                         break
                     else:
