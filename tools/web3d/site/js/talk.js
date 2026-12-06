@@ -63,6 +63,7 @@ B.title = {
         <img class="tlogo" src="img/hacklock-icon.png" alt="" width="128" height="128">
         <h2 class="tt big">${t.title}</h2>
         <p class="tsub">${t.line}</p>
+        ${t.teaser ? `<p class="tteaser">${t.teaser}</p>` : ""}
         <p class="tcourse">${t.course}</p>
         <ul class="tteam">${TEAM.map(([n, id], i) => `<li><b>${n}</b><span class="mono">${id}</span><span>${t.roles[i]}</span></li>`).join("")}</ul>
       </div>`;
@@ -291,8 +292,8 @@ B.limits = {
   html(t) {
     return `<h2 class="tt">${t.title}</h2>
       <div class="lims">
-        <div class="lim big"><p class="lk">${t.bruteK}</p><p class="lnum mono">10 000 × 10,8 ms ≈ 2 min</p><p>${t.brute} ${tag("meas")}</p></div>
-        <div class="lim" data-from="1"><p class="lk">${t.ampK}</p><p>${t.amp} ${tag("est")}</p></div>
+        <div class="lim big"><p class="lk">${t.bruteK}</p><p class="lnum mono">10 000 × 10,8 ms ≈ 2 min</p><p>${t.brute}</p></div>
+        <div class="lim" data-from="1"><p class="lk">${t.ampK}</p><p>${t.amp}</p></div>
         <div class="lim" data-from="2"><p class="lk">${t.keysK}</p><p>${t.keys}</p></div>
       </div>`;
   },
