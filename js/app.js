@@ -55,8 +55,8 @@ const modeLine = () => mode === "learning" ? "MODE: VULNERABLE" : "MODE: HARDENE
 function banner() {
   log("HackLock ready.", "t");
   log(modeLine(), "t");
-  log("Keypad: 4 digits then '#'  (* = clear, A = vulnerable, B = hardened)", "t");
-  log("Serial: TRY 1234  |  MODE VULN  |  MODE SAFE", "t");
+  log("Keypad: 4 digits then '#'  (* = clear, A = vulnerable, B = hardened, C = enroll new code)", "t");
+  log("Serial: TRY 1234  |  PROBE 1234  |  MODE VULN  |  MODE SAFE  |  RESET", "t");
 }
 
 /* ======================================================================
@@ -76,7 +76,22 @@ document.addEventListener("keydown", e => {
   if (KEYS.flat().includes(k)) { press(k); e.preventDefault(); }
 });
 let lcdTimer = 0;
-function showEntry() { if (!$("lcd").dataset.st) $("entry").textContent = entry ? "*".repeat(entry.length) : " "; }
+let enroll = null;                                                  // null, or the digits typed so far while setting a new code
+function showEntry() {
+  if ($("lcd").dataset.st) return;
+  $("entry").textContent = enroll !== null ? "NEW " + "*".repeat(enroll.length) : entry ? "*".repeat(entry.length) : " ";
+}
+function codeChanged() {
+  const custom = T.SECRET !== T.DEFAULT_SECRET;
+  $("lcdHint").textContent = custom ? "custom code" : "PIN " + T.DEFAULT_SECRET;
+  $("codeNote").hidden = !custom;
+}
+function resetCode(quiet) {
+  const was = T.SECRET !== T.DEFAULT_SECRET || enroll !== null;
+  T.setSecret(T.DEFAULT_SECRET); enroll = null; codeChanged(); showEntry();
+  if (!quiet && was) { log("> RESET"); log("CODE RESET", "t"); }
+}
+$("codeReset").onclick = () => resetCode(false);
 function lcdState(st, txt, dur) {
   const l = $("lcd"); clearTimeout(lcdTimer);
   l.classList.remove("okst", "nost"); l.dataset.st = "";
@@ -88,6 +103,15 @@ function press(k) {
   if (attackBusy) return;
   animateKey(k);
   if (!sim.powered) { log("(The board is restarting and ignores the key.)", "c"); return; }
+  if (enroll !== null) {                                           // the firmware takes every key as part of the new code
+    if (k === "#") {
+      if (enroll.length === T.PIN_LEN) { T.setSecret(enroll); log("NEW CODE SET", "t"); } else log("enrollment cancelled", "c");
+      enroll = null; codeChanged();
+    } else if (k === "*") { enroll = null; log("enrollment cancelled", "c"); }
+    else if (enroll.length < T.PIN_LEN) { enroll += k; log("*", "c"); }
+    showEntry(); return;
+  }
+  if (k === "C") { enroll = ""; showEntry(); return; }             // start enrolling a new code
   if (k === "*") { entry = ""; showEntry(); log("cleared"); return; }
   if (k === "A" || k === "B") {                                    // live mode switch, the typed digits stay
     const m = k === "A" ? "learning" : "hardened";
@@ -183,6 +207,7 @@ function reboot() {
   sim.powered = true; sim.target = 0; syncCmdSlider();
   log("rst:0xf (BROWNOUT_RST), boot:0x13 (SPI_FAST_FLASH_BOOT)", "w");
   setMode("learning", true);                                       // the board always boots in vulnerable mode
+  resetCode(true);                                                 // and with the default code, because the new code lives in RAM only
   banner(); setHud();
 }
 
@@ -1017,6 +1042,7 @@ const EXP_RUN = {
   },
 };
 async function runExperiment(id, out) {
+  resetCode(true);                                                 // every experiment assumes the default code
   const x = EXPERIMENTS[id]; if (!x || !EXP_RUN[x.action]) return;
   const away = x.where && x.where !== "learn";             // result shown in a banner on the destination view
   if (out) out.textContent = "Running…";

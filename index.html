@@ -128,7 +128,8 @@
             <div class="fig lastT">–<small>last response time</small></div>
             <div class="fig lastR">–<small>last answer</small></div>
           </div>
-          <p class="note">You can also type. Enter works as # and Esc as *. As on the real keypad, A selects the learning firmware and B the hardened one.</p>
+          <p class="note">You can also type. Enter works as # and Esc as *. As on the real keypad, A selects the learning firmware and B the hardened one. C starts setting a new code: type 4 digits, then #.</p>
+          <p class="note" id="codeNote" hidden>This lock now has a code you chose. <button class="btn small" id="codeReset" type="button">Reset code</button></p>
         </div>
         <div class="card">
           <h3>Serial monitor at 115200 baud <span class="tag sim">SIM</span></h3>
@@ -228,7 +229,7 @@ python attack.py --target serial:/dev/ttyUSB0:115200 recover --length 4 --mode v
       </div>
       <div class="card">
         <h2 class="h3">How the real script decides</h2>
-        <p class="note" style="margin-top:0">The Python tool times each <code>TRY</code> line on the laptop with <code>time.perf_counter()</code>. For every candidate digit it takes the median of the repeats and keeps the slowest. At the end it sends the recovered PIN once and prints whether the lock said OK.</p>
+        <p class="note" style="margin-top:0">The Python tool times each line on the laptop with <code>time.perf_counter()</code>. While it scans it sends <code>PROBE</code> lines. They take exactly as long as <code>TRY</code> but never move the servo or light an LED, so the lock does not open in the middle of a measurement. For every candidate digit it takes the median of the repeats and keeps the slowest. At the end it sends the recovered PIN once with <code>TRY</code> and prints whether the lock said OK.</p>
         <details class="eng" open><summary>The algorithm, for engineers</summary>
           <div class="dbody">
             <p>In <code>recover()</code> each candidate is the known prefix, then the digit d, then "0" padding. <code>timed_median(dev, candidate, samples)</code> gives one number per digit. The digits are sorted slowest first, the top one is kept and its margin over the runner-up is printed. At the end the script sends <code>TRY</code> with the result once.</p>

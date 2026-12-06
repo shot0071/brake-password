@@ -9,7 +9,9 @@
 // The round trip is taken from the board measurement (median of 0000 on the learning firmware,
 // 2921 µs, measurements/RESULTS.md); jitter and spikes are model parameters.
 
-export const SECRET = "1379", PIN_LEN = 4, LEAK_US = 1500, RESP_US = 8000;
+export const DEFAULT_SECRET = "1379", PIN_LEN = 4, LEAK_US = 1500, RESP_US = 8000;
+export let SECRET = DEFAULT_SECRET;                 // the board keeps the current code in RAM only
+export function setSecret(s) { SECRET = s; }
 export const BASE_US = 2900;      // round trip, rounded from the measured 2921 µs
 // Unamplified early exit on the ESP32 (estimate, not measured): one loop iteration of a byte
 // compare is a handful of Xtensa instructions, about 5-10 cycles at 240 MHz.
