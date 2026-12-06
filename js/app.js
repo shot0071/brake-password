@@ -5,30 +5,35 @@
 import * as P from "./physics.js";
 import * as T from "./timing.js";
 import { MEASURED } from "./measured.js";
-import { CHAPTERS, EXPERIMENTS } from "./content.js";
+import * as CEN from "./content.js";
+import * as CSK from "./content-sk.js";
 import { initTalk, enterTalk, leaveTalk, talkKeysActive } from "./talk.js";
+import { lang, sk, tr, tagHtml, applyStatic, setLang, fmtNum } from "./i18n.js";
 
+const { CHAPTERS, EXPERIMENTS } = sk ? CSK : CEN;
 const $ = id => document.getElementById(id);
 const $$ = sel => [...document.querySelectorAll(sel)];
 const THREE = window.THREE;
+applyStatic();
+$$("[data-lang]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.lang === lang); b.onclick = () => { if (b.dataset.lang !== lang) setLang(b.dataset.lang); }; });
 const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
 let reduced = mqReduce.matches;
 mqReduce.addEventListener("change", e => { reduced = e.matches; });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fmt = (x, d = 1) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d);
-const ms = us => (us / 1000).toFixed(2) + " ms";
+const fmt = (x, d = 1) => fmtNum(Math.abs(x) < 0.5 * 10 ** -d ? 0 : x, d);
+const ms = us => fmtNum(us / 1000, 2) + " ms";
 
 const KEYS = [["1", "2", "3", "A"], ["4", "5", "6", "B"], ["7", "8", "9", "C"], ["*", "0", "#", "D"]];
 const PARTS = {
-  esp:   ["ESP32-DevKitC (38 pin)", "Runs the sketch. The keypad uses GPIO 13, 14, 27 and 26 for rows and 25, 33, 32 and 23 for columns. The servo is on GPIO 18 and the LED on GPIO 21."],
-  kp:    ["Keypad 4×4 membrane", "The ESP32 scans it row by row. Its ribbon cable goes through the slot under the keypad."],
-  servo: ["Servo SG90", "Its shaft is on the hinge line and turns the lid directly, to 90° for 1.5 s on a correct PIN. There is no latch."],
-  led:   ["Red LED + 220 Ω", "Lights for 200 ms after a wrong PIN. It runs from GPIO 21 through the resistor."],
-  bb:    ["Breadboard 830", "Carries the 5 V and GND rails. The resistor sits in column 25, which is our guess."],
-  res:   ["Resistor 220 Ω", "Keeps the LED current to about 6 mA. Its bands are red, red, brown and gold."],
-  box:   ["Enclosure", "175 × 105 × 80 mm of PLA, printed in the FabLab. It has holes for the USB cable, the servo cable and the LED."],
-  lid:   ["Lid", "175 × 105 × 3 mm. Two printed hinges hold it on the left and in the middle, and the servo holds the right end."],
+  esp:   [tr("ESP32-DevKitC (38 pin)"), tr("Runs the sketch. The keypad uses GPIO 13, 14, 27 and 26 for rows and 25, 33, 32 and 23 for columns. The servo is on GPIO 18 and the LED on GPIO 21.")],
+  kp:    [tr("Keypad 4×4 membrane"), tr("The ESP32 scans it row by row. Its ribbon cable goes through the slot under the keypad.")],
+  servo: [tr("Servo SG90"), tr("Its shaft is on the hinge line and turns the lid directly, to 90° for 1.5 s on a correct PIN. There is no latch.")],
+  led:   [tr("Red LED + 220 Ω"), tr("Lights for 200 ms after a wrong PIN. It runs from GPIO 21 through the resistor.")],
+  bb:    [tr("Breadboard 830"), tr("Carries the 5 V and GND rails. The resistor sits in column 25, which is our guess.")],
+  res:   [tr("Resistor 220 Ω"), tr("Keeps the LED current to about 6 mA. Its bands are red, red, brown and gold.")],
+  box:   [tr("Enclosure"), tr("175 × 105 × 80 mm of PLA, printed in the FabLab. It has holes for the USB cable, the servo cable and the LED.")],
+  lid:   [tr("Lid"), tr("175 × 105 × 3 mm. Two printed hinges hold it on the left and in the middle, and the servo holds the right end.")],
 };
 // exploded view offsets, mm at 100 % (lid in the pivot frame: +Z = away from the closed box)
 const EXPLODE = { lid: [0, 0, 75], servo: [40, 0, 0], kp: [0, -45, 0], led: [0, -28, 0], res: [0, 0, 40], esp: [-12, 0, 42], bb: [0, 0, 14], box: [0, 0, 0] };
@@ -44,11 +49,11 @@ const LV = {
   en: { digit: "Digit", waiting: "waiting", measuring: "measuring…", keeps: (b, d) => `keeps ${b}, ${d} ms ahead of the next`, ready: "Ready. Run the attack on the current firmware.",
     meas: n => `Measuring 10 candidates for each digit, ${n} tries each…`, found: (g, n) => `Found the PIN ${g} with ${n} requests. The lid opens.`, failed: g => `The attack failed. It guessed ${g} and the lock answered NO.`,
     stopped: "Stopped.", okOpen: "OK, open", no: "NO", noLen: "NO (length)", lastT: "last response time", lastR: "last answer" },
-  sk: { digit: "Cifra", waiting: "čaká", measuring: "meria…", keeps: (b, d) => `drží ${b}, o ${d} ms pred ďalšou`, ready: "Pripravené. Spustite útok v aktuálnom režime.",
+  sk: { digit: "Cifra", waiting: "čaká", measuring: "meria…", keeps: (b, d) => `drží ${b}, o ${d} ms pred ďalšou`, ready: "Pripravené. Spusti útok v aktuálnom režime.",
     meas: n => `Meriam 10 kandidátov na každú cifru, každý ${n}-krát…`, found: (g, n) => `PIN ${g} nájdený po ${n} požiadavkách. Veko sa otvára.`, failed: g => `Útok zlyhal. Tipol ${g} a zámok odpovedal NIE.`,
     stopped: "Zastavené.", okOpen: "OK, otvorené", no: "NIE", noLen: "NIE (dĺžka)", lastT: "posledný čas odpovede", lastR: "posledná odpoveď" },
 };
-let liveLang = "en", modeHook = null;
+let liveLang = lang, modeHook = null;
 const lv = k => LV[liveLang][k];
 
 /* ======================================================================
@@ -97,7 +102,7 @@ function showEntry() {
 }
 function codeChanged() {
   const custom = T.SECRET !== T.DEFAULT_SECRET;
-  $("lcdHint").textContent = custom ? "custom code" : "PIN " + T.DEFAULT_SECRET;
+  $("lcdHint").textContent = custom ? tr("custom code") : "PIN " + T.DEFAULT_SECRET;
   $("codeNote").hidden = !custom;
 }
 function resetCode(quiet) {
@@ -116,7 +121,7 @@ function lcdState(st, txt, dur) {
 function press(k) {
   if (attackBusy) return;
   animateKey(k);
-  if (!sim.powered) { log("(The board is restarting and ignores the key.)", "c"); return; }
+  if (!sim.powered) { log(tr("(The board is restarting and ignores the key.)"), "c"); return; }
   if (enroll !== null) {                                           // the firmware takes every key as part of the new code
     if (k === "#") {
       if (enroll.length === T.PIN_LEN) { T.setSecret(enroll); log("NEW CODE SET", "t"); } else log("enrollment cancelled", "c");
@@ -134,7 +139,7 @@ function press(k) {
   }
   if (k === "#") {
     if (entry.length >= T.PIN_LEN) attempt(entry, "keypad");
-    else if (entry) log(`(${entry.length} digits typed. The firmware ignores anything shorter than 4.)`, "c");
+    else if (entry) log(tr("({n} digits typed. The firmware ignores anything shorter than 4.)", { n: entry.length }), "c");
     entry = ""; showEntry(); return;
   }
   if (entry.length < 15) { entry += k; showEntry(); log("*", "c"); }
@@ -144,7 +149,7 @@ function attempt(pin, srcName, quiet) {
   lastAttempt = { pin, ok: ev.ok, t, lenOk: ev.lenOk };
   if (!quiet) {
     if (srcName !== "keypad") log("> TRY " + pin);
-    log("< " + (ev.ok ? "OK" : "NO") + "      (" + ms(t) + " on the laptop)", ev.ok ? "o" : "n");
+    log("< " + (ev.ok ? "OK" : "NO") + "      (" + ms(t) + tr(" on the laptop)"), ev.ok ? "o" : "n");
     log("RESULT " + (ev.ok ? "OK " : "NO ") + T.resultLineUs(mode, ev.k), "c");
     $$(".lastT").forEach(e => { e.firstChild.nodeValue = ms(t); });
     $$(".lastR").forEach(e => { e.firstChild.nodeValue = ev.ok ? lv("okOpen") : ev.lenOk ? lv("no") : lv("noLen"); e.className = "fig lastR " + (ev.ok ? "ok" : "no"); });
@@ -178,7 +183,7 @@ function openLock() {
   seq = { t0: performance.now() };
   sim.target = 90 * P.D2R; syncCmdSlider();
   acceptedUntil = performance.now() + 1500;                       // on-page "PIN accepted" badge only, no hardware lamp
-  lcdState("okst", "OPEN", 1500);
+  lcdState("okst", tr("OPEN"), 1500);
   log("servo.write(90)", "c");
   invalidate();
 }
@@ -296,7 +301,7 @@ fetch("model/wires.json").then(r => r.json()).then(W => {
     const curve = new THREE.CatmullRomCurve3(w.pts.map(p => new THREE.Vector3(...p)), false, "centripetal");
     const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.6, 8, false), new THREE.MeshStandardMaterial({ color: w.color, roughness: .45 }));
     m.userData = { wire: w }; scene.add(m); pick.push(m); wires[w.id] = m;
-    rows.push(`<tr><td><span class="sw" style="background:${esc(w.color)}"></span>${esc(w.label)}</td><td>${{ kp: "keypad", servo: "servo", power: "power", led: "LED" }[w.sig] || esc(w.sig)}</td></tr>`);
+    rows.push(`<tr><td><span class="sw" style="background:${esc(w.color)}"></span>${esc(tr(w.label))}</td><td>${esc(tr({ kp: "keypad", servo: "servo", power: "power", led: "LED" }[w.sig] || w.sig))}</td></tr>`);
   });
   $("wtab").innerHTML = rows.join("");
   return loadModel().then(g => {
@@ -319,7 +324,7 @@ fetch("model/wires.json").then(r => r.json()).then(W => {
     setBox(boxMode); $("load").remove(); invalidate();
     if (pendingFocus) { focusPiece(pendingFocus); pendingFocus = null; }
   });
-}).catch(err => { console.error(err); $("load").textContent = "The 3D model did not load (" + (err && err.message || err) + "). Open the page through a web server, not as a file."; });
+}).catch(err => { console.error(err); $("load").textContent = tr("The 3D model did not load ({e}). Open the page through a web server, not as a file.", { e: (err && err.message || err) }); });
 
 async function loadModel() {
   const parse = buf => new Promise((ok, bad) => new THREE.GLTFLoader().parse(buf, "", ok, bad));
@@ -441,7 +446,7 @@ cvs.addEventListener("pointermove", e => {
   setHover(piece, k);
   if (!h) { tip.hidden = true; cvs.style.cursor = ""; return; }
   const u = h.object.userData;
-  tip.textContent = u.wire ? u.wire.label : k ? "Key " + k + ", click to press it" : isLid(h.object) ? "The lid. Drag up or down to push it" : (PARTS[u.piece] || ["Part"])[0] + ", click to zoom in";
+  tip.textContent = u.wire ? tr(u.wire.label) : k ? tr("Key {k}, click to press it", { k }) : isLid(h.object) ? tr("The lid. Drag up or down to push it") : tr("{part}, click to zoom in", { part: (PARTS[u.piece] || [tr("Part")])[0] });
   const r = host.getBoundingClientRect(); tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top) + "px"; tip.hidden = false;
   cvs.style.cursor = k ? "pointer" : isLid(h.object) ? "grab" : u.piece ? "pointer" : "";
 });
@@ -513,7 +518,7 @@ let panelOpen = false;
 function setPanel(on) {
   panelOpen = on;
   $("lidPanel").hidden = !on; $("bench").classList.toggle("open", on);
-  $("panelBtn").setAttribute("aria-expanded", on); $("panelBtn").textContent = on ? "Hide the physics panel" : "Lid and servo physics";
+  $("panelBtn").setAttribute("aria-expanded", on); $("panelBtn").textContent = on ? tr("Hide the physics panel") : tr("Lid and servo physics");
   if (on) { $("hudPanel").hidden = true; sizeCanvases(); updateReadouts(true); }
 }
 $("panelBtn").onclick = () => setPanel(!panelOpen);
@@ -525,7 +530,7 @@ $("cmd").oninput = e => { seq = null; sim.target = +e.target.value * P.D2R; $("c
 $("push").oninput = e => { sim.handTorque = +e.target.value / 100; $("pushV").textContent = fmt(+e.target.value, 1) + " N·cm"; };
 function setMass(g) { sim.mass = g / 1000; $("massV").textContent = g + " g"; drawTorque(); }
 $("mass").oninput = e => setMass(+e.target.value);
-function startOpenSeq() { if (sim.powered) { log("(open sequence, as on an accepted PIN)", "c"); openLock(); } }
+function startOpenSeq() { if (sim.powered) { log(tr("(open sequence, as on an accepted PIN)"), "c"); openLock(); } }
 $$("[data-sup]").forEach(b => b.onclick = () => {
   sim.supply.separate = b.dataset.sup === "sep";
   $$("[data-sup]").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -569,11 +574,11 @@ function drawTorque() {
   ctx.strokeStyle = COL.amber; ctx.setLineDash([5, 4]);
   for (const v of [st, -st]) { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(R, Y(v)); ctx.stroke(); }
   ctx.setLineDash([]);
-  label(ctx, "stall ±" + st.toFixed(1) + " N·cm", R - 2, Y(st) - 4, COL.amber, "right");
+  label(ctx, tr("stall ±{v} N·cm", { v: fmtNum(st, 1) }), R - 2, Y(st) - 4, COL.amber, "right");
   ctx.strokeStyle = COL.mute; ctx.lineWidth = 2; ctx.beginPath();
   for (let a = 0; a <= 120; a += 2) { const v = P.gravityTorque(sim, a * P.D2R) * 100; a ? ctx.lineTo(X(a), Y(v)) : ctx.moveTo(X(a), Y(v)); }
   ctx.stroke(); ctx.lineWidth = 1;
-  label(ctx, "+ opens", L + 4, Tp + 10); label(ctx, "− closes", L + 4, B - 5);
+  label(ctx, tr("+ opens"), L + 4, Tp + 10); label(ctx, tr("− closes"), L + 4, B - 5);
   const a = Math.min(120, Math.max(0, sim.th * P.R2D)), o = sim.out;
   const dot = (v, c, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(a), Y(Math.max(-ymax, Math.min(ymax, v))), r, 0, 7); ctx.fill(); };
   ctx.strokeStyle = "#00d4f555"; ctx.beginPath(); ctx.moveTo(X(a), Tp); ctx.lineTo(X(a), B); ctx.stroke();
@@ -589,7 +594,7 @@ function drawTrace() {
     const Ya = a => B - (a / 120) * (B - Tp), Yt = v => (Tp + B) / 2 - (v / 25) * (B - Tp) / 2;
     axes(ctx, L, Tp, R, B);
     for (const a of [0, 90]) { label(ctx, a + "°", L - 4, Ya(a) + 4, COL.text, "right"); ctx.strokeStyle = COL.grid; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(L, Ya(a)); ctx.lineTo(R, Ya(a)); ctx.stroke(); ctx.setLineDash([]); }
-    label(ctx, "−4 s", L, B + 13); label(ctx, "now", R, B + 13, COL.text, "right");
+    label(ctx, "−4 s", L, B + 13); label(ctx, tr("now"), R, B + 13, COL.text, "right");
     const line = (f, col, dash) => { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash(dash || []); ctx.beginPath(); trace.forEach((p, i) => { const x = X(p.t), y = f(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; };
     line(p => Yt(p.tm * 100), COL.amber); if (trace.some(p => p.h)) line(p => Yt(p.h * 100), COL.red);
     line(p => Ya(p.cmd * P.R2D), COL.cyan, [4, 3]); line(p => Ya(Math.max(0, p.th * P.R2D)), COL.cyan);
@@ -605,7 +610,7 @@ function drawTrace() {
     ctx.strokeStyle = COL.red; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(L, Yv(sim.supply.bod)); ctx.lineTo(R, Yv(sim.supply.bod)); ctx.stroke(); ctx.setLineDash([]);
     const line = (f, col) => { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); trace.forEach((p, i) => { const x = X(p.t), y = f(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.lineWidth = 1; };
     line(p => Yi(p.i), COL.amber); line(p => Yv(Math.max(2, p.v5)), COL.green); line(p => Yv(Math.max(2, p.v3)), COL.cyan);
-    label(ctx, "−4 s", L, B + 13); label(ctx, "now", R, B + 13, COL.text, "right");
+    label(ctx, "−4 s", L, B + 13); label(ctx, tr("now"), R, B + 13, COL.text, "right");
   }
 }
 function setStatus(el, txt, cls) { if (el.dataset.t === txt) return; el.dataset.t = txt; el.textContent = txt; el.className = "status " + (cls || ""); }
@@ -614,16 +619,16 @@ function updateReadouts() {
   const o = sim.out, a = Math.max(0, sim.th * P.R2D);
   let txt, cls = "";
   const err = Math.abs(sim.target - sim.th) * P.R2D;
-  if (!sim.powered) { txt = "The ESP32 is restarting. It sends no pulses, so the servo goes limp and gravity closes the lid."; cls = "warn"; }
-  else if (o.sat && Math.abs(o.th) > 0.02 && err > 3 && Math.sign(o.th) !== Math.sign(o.tm)) { txt = "The hand is stronger than the servo. Its gears are turning backwards and the lid moves away from where the servo wants it."; cls = "warn"; }
-  else if (Math.abs(o.th) > 0.005 && Math.sign(o.th) !== Math.sign(o.tm || 1) && Math.abs(o.tm) > 0.01) txt = `The servo pushes back with ${fmt(Math.abs(o.tm) * 100)} N·cm. It can give ${fmt(o.stall * 100)} at most.`;
-  else if (Math.abs(sim.w) > 0.05) txt = o.sat ? "Moving with all the torque the servo has." : "Moving. The servo slows down as it gets close.";
-  else if (o.contact && sim.target < 0.02) { txt = "The lid is closed and resting on the rim. Gravity holds it there and the servo has almost nothing to do."; cls = "good"; }
-  else txt = `Holding at ${a.toFixed(0)}°. The servo gives ${fmt(o.tm * 100)} N·cm against ${fmt(o.tg * 100)} N·cm of gravity.`;
+  if (!sim.powered) { txt = tr("The ESP32 is restarting. It sends no pulses, so the servo goes limp and gravity closes the lid."); cls = "warn"; }
+  else if (o.sat && Math.abs(o.th) > 0.02 && err > 3 && Math.sign(o.th) !== Math.sign(o.tm)) { txt = tr("The hand is stronger than the servo. Its gears are turning backwards and the lid moves away from where the servo wants it."); cls = "warn"; }
+  else if (Math.abs(o.th) > 0.005 && Math.sign(o.th) !== Math.sign(o.tm || 1) && Math.abs(o.tm) > 0.01) txt = tr("The servo pushes back with {a} N·cm. It can give {b} at most.", { a: fmt(Math.abs(o.tm) * 100), b: fmt(o.stall * 100) });
+  else if (Math.abs(sim.w) > 0.05) txt = o.sat ? tr("Moving with all the torque the servo has.") : tr("Moving. The servo slows down as it gets close.");
+  else if (o.contact && sim.target < 0.02) { txt = tr("The lid is closed and resting on the rim. Gravity holds it there and the servo has almost nothing to do."); cls = "good"; }
+  else txt = tr("Holding at {a}°. The servo gives {b} N·cm against {c} N·cm of gravity.", { a: a.toFixed(0), b: fmt(o.tm * 100), c: fmt(o.tg * 100) });
   const warn = cls === "warn";
   if (warn !== lastHudWarn) { lastHudWarn = warn; setHud(warn); }
   if (!panelVisible()) return;
-  $("rAng").firstChild.nodeValue = a.toFixed(1) + "°";
+  $("rAng").firstChild.nodeValue = fmtNum(a, 1) + "°";
   $("rTm").firstChild.nodeValue = fmt(o.tm * 100);
   $("rTg").firstChild.nodeValue = fmt(o.tg * 100);
   $("rTh").firstChild.nodeValue = fmt(o.th * 100);
@@ -632,22 +637,22 @@ function updateReadouts() {
   setStatus($("servoStatus"), txt, cls);
   if ($("powerBox").open) {
     const v5 = Math.min(...trace.map(p => p.v5)), v3 = Math.min(...trace.map(p => p.v3));
-    $("rV5").firstChild.nodeValue = isFinite(v5) ? v5.toFixed(2) : "–";
-    $("rV3").firstChild.nodeValue = isFinite(v3) ? v3.toFixed(2) : "–";
+    $("rV5").firstChild.nodeValue = isFinite(v5) ? fmtNum(v5, 2) : "–";
+    $("rV3").firstChild.nodeValue = isFinite(v3) ? fmtNum(v3, 2) : "–";
     const recent = trace[trace.length - 1];
     let pt, pc = "";
-    if (!sim.powered) { pt = "Brown-out reset. The ESP32 is restarting, and the servo gets no pulses until it has booted."; pc = "warn"; }
-    else if (v3 < 3.0) { pt = v3 < sim.supply.bod ? `The 3.3 V rail dropped to ${v3.toFixed(2)} V, under the ${sim.supply.bod} V brown-out threshold.` : `The 3.3 V rail dropped to ${v3.toFixed(2)} V. That is ${(v3 - sim.supply.bod).toFixed(2)} V above the brown-out threshold.`; pc = "warn"; }
-    else if (sim.supply.separate) { pt = "The servo current no longer goes through the ESP32's supply. Only the shared ground connects the two."; pc = "good"; }
-    else pt = recent && recent.i > 0.1 ? `The servo draws ${Math.round(recent.i * 1000)} mA through the same path as the ESP32.` : "The rail is fine. Move the servo to see it dip.";
+    if (!sim.powered) { pt = tr("Brown-out reset. The ESP32 is restarting, and the servo gets no pulses until it has booted."); pc = "warn"; }
+    else if (v3 < 3.0) { pt = v3 < sim.supply.bod ? tr("The 3.3 V rail dropped to {v} V, under the {b} V brown-out threshold.", { v: fmtNum(v3, 2), b: String(sim.supply.bod).replace(".", sk ? "," : ".") }) : tr("The 3.3 V rail dropped to {v} V. That is {d} V above the brown-out threshold.", { v: fmtNum(v3, 2), d: fmtNum(v3 - sim.supply.bod, 2) }); pc = "warn"; }
+    else if (sim.supply.separate) { pt = tr("The servo current no longer goes through the ESP32's supply. Only the shared ground connects the two."); pc = "good"; }
+    else pt = recent && recent.i > 0.1 ? tr("The servo draws {i} mA through the same path as the ESP32.", { i: Math.round(recent.i * 1000) }) : tr("The rail is fine. Move the servo to see it dip.");
     setStatus($("powerStatus"), pt, pc);
   }
 }
 function setHud(warn) {
   const s = $("hudState");
-  if (!sim.powered) { s.hidden = false; s.className = "warn"; s.textContent = "brown-out reset"; return; }
-  if (warn) { s.hidden = false; s.className = "warn"; s.textContent = "servo back-driven"; return; }
-  if (performance.now() < acceptedUntil) { s.hidden = false; s.className = "okc"; s.textContent = "PIN accepted"; return; }
+  if (!sim.powered) { s.hidden = false; s.className = "warn"; s.textContent = tr("brown-out reset"); return; }
+  if (warn) { s.hidden = false; s.className = "warn"; s.textContent = tr("servo back-driven"); return; }
+  if (performance.now() < acceptedUntil) { s.hidden = false; s.className = "okc"; s.textContent = tr("PIN accepted"); return; }
   s.hidden = true;
 }
 
@@ -660,7 +665,7 @@ function loop(now) {
   const active = physicsFrame(now, dt);
   if (pivot) {
     const r = -Math.max(-0.02, sim.th);
-    if (Math.abs(r - lastPivot) > 1e-5) { pivot.rotation.x = r; lastPivot = r; dirty = true; $("hudLid").textContent = "lid " + Math.max(0, sim.th * P.R2D).toFixed(0) + "°"; }
+    if (Math.abs(r - lastPivot) > 1e-5) { pivot.rotation.x = r; lastPivot = r; dirty = true; $("hudLid").textContent = tr("lid") + " " + Math.max(0, sim.th * P.R2D).toFixed(0) + "°"; }
   }
   const on = now < ledUntil;
   if (on !== lastLed) {
@@ -693,7 +698,7 @@ function setMode(m, force) {
   if (attackBusy || (m === mode && !force)) return;
   mode = m;
   $$("[data-fw]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fw === m));
-  $$(".fwnow").forEach(e => { e.textContent = "Firmware " + (m === "learning" ? "learning (it leaks)" : "hardened"); });
+  $$(".fwnow").forEach(e => { e.textContent = m === "learning" ? tr("Firmware learning (it leaks)") : tr("Firmware hardened"); });
   if (!force) log(modeLine(), "t");
   resetCharts(); resample(); scheduleEst(); drawKeyIdea();
   if (modeHook) modeHook(m);
@@ -704,21 +709,21 @@ $$("[data-fw]").forEach(b => b.onclick = () => setMode(b.dataset.fw));
    shared timing controls (rendered into The leak and Attack, kept in sync)
    ====================================================================== */
 const PDEF = {
-  sigma: { label: "How noisy the connection is", sub: "USB jitter σ", min: 0.05, max: 2, step: 0.05, get: () => tp.sigma / 1000, set: v => { tp.sigma = v * 1000; }, show: v => v.toFixed(2) + " ms",
-    help: "Each answer wobbles by about this much. More noise makes the humps wider until they overlap." },
-  samples: { label: "How many times each guess is repeated", sub: "samples per candidate, 15 in attack.py", min: 1, max: 60, step: 1, get: () => tp.samples, set: v => { tp.samples = v; }, show: v => String(v),
-    help: "The attack averages the repeats. More repeats cancel out the wobble, but each one costs time, 40 guesses times this many requests." },
-  spike: { label: "Random hiccups", sub: "delay spikes", min: 0, max: 30, step: 1, get: () => Math.round(tp.spike * 100), set: v => { tp.spike = v / 100; }, show: v => v + " %",
-    help: "Now and then the laptop is busy and an answer comes back several ms late. These late answers drag the plain mean up. The median hardly moves." },
+  sigma: { label: tr("How noisy the connection is"), sub: tr("USB jitter σ"), min: 0.05, max: 2, step: 0.05, get: () => tp.sigma / 1000, set: v => { tp.sigma = v * 1000; }, show: v => fmtNum(v, 2) + " ms",
+    help: tr("Each answer wobbles by about this much. More noise makes the humps wider until they overlap.") },
+  samples: { label: tr("How many times each guess is repeated"), sub: tr("samples per candidate, 15 in attack.py"), min: 1, max: 60, step: 1, get: () => tp.samples, set: v => { tp.samples = v; }, show: v => String(v),
+    help: tr("The attack averages the repeats. More repeats cancel out the wobble, but each one costs time, 40 guesses times this many requests.") },
+  spike: { label: tr("Random hiccups"), sub: tr("delay spikes"), min: 0, max: 30, step: 1, get: () => Math.round(tp.spike * 100), set: v => { tp.spike = v / 100; }, show: v => v + " %",
+    help: tr("Now and then the laptop is busy and an answer comes back several ms late. These late answers drag the plain mean up. The median hardly moves.") },
 };
 function controlsHTML(kind) {
   const uid = kind + Math.random().toString(36).slice(2, 7);
   return Object.entries(PDEF).map(([k, d]) => `<div class="ctl"><div class="lab"><label for="${uid}-${k}">${d.label}</label><output data-out="${k}">${d.show(d.get())}</output></div>
     <span class="sub">${d.sub}</span><input type="range" id="${uid}-${k}" data-p="${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.get()}"><p class="help">${d.help}</p></div>`).join("") +
-    `<div class="ctl"><label class="lab" for="${uid}-est">How we average the repeats</label><span class="sub">estimator</span>
+    `<div class="ctl"><label class="lab" for="${uid}-est">${tr("How we average the repeats")}</label><span class="sub">${tr("estimator")}</span>
     <select id="${uid}-est" data-p="estimator">${Object.entries(T.ESTIMATORS).map(([k, v]) => `<option value="${k}"${k === tp.estimator ? " selected" : ""}>${v}</option>`).join("")}</select>
-    <p class="help">The median is the middle value of the repeats, which is what attack.py uses. The fastest-half mean averages only the quicker half. The plain mean is the ordinary average, and late answers drag it up.</p></div>` +
-    `<div class="row"><button class="btn small" data-act="defaults">Reset to the attack.py settings</button></div>`;
+    <p class="help">${tr("The median is the middle value of the repeats, which is what attack.py uses. The fastest-half mean averages only the quicker half. The plain mean is the ordinary average, and late answers drag it up.")}</p></div>` +
+    `<div class="row"><button class="btn small" data-act="defaults">${tr("Reset to the attack.py settings")}</button></div>`;
 }
 $$("[data-controls]").forEach(el => { el.classList.toggle("compact", el.dataset.controls === "compact"); el.innerHTML = controlsHTML(el.dataset.controls); });
 function syncControls() {
@@ -780,7 +785,7 @@ function drawHist() {
   axes(ctx, L, Tp, R, B);
   const stepMs = w < 520 ? 4 : 2;
   for (let m = 0; m <= 14; m += stepMs) { label(ctx, m + (m >= 12 ? " ms" : ""), X(m * 1000), B + 14, COL.text, m >= 12 ? "right" : "center"); ctx.strokeStyle = "#1a212b"; ctx.beginPath(); ctx.moveTo(X(m * 1000), Tp); ctx.lineTo(X(m * 1000), B); ctx.stroke(); }
-  label(ctx, meas ? "answers (20 per guess)" : "answers (200 per guess)", L + 6, Tp + 8);
+  label(ctx, meas ? tr("answers (20 per guess)") : tr("answers (200 per guess)"), L + 6, Tp + 8);
   counts.forEach((c, k) => {
     ctx.fillStyle = PREFIX_COL[k] + "40"; ctx.strokeStyle = PREFIX_COL[k]; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(X(0), B);
@@ -794,13 +799,13 @@ function drawHist() {
     vals.forEach(v => { if (v < xmax) { ctx.beginPath(); ctx.moveTo(X(v), y - 2); ctx.lineTo(X(v), y + 2); ctx.stroke(); } });
     ctx.lineWidth = 1;
   });
-  $("histTitle").innerHTML = `Response times ${meas ? "measured on the board" : "in the simulation"}, ${mode} firmware <span class="tag ${meas ? "meas" : "sim"}">${meas ? "MEAS" : "SIM"}</span>`;
-  $("histLegend").innerHTML = PREFIX_COL.map((c, k) => `<span><i style="background:${c}"></i>${k} correct (${["0000", "1000", "1300", "1370"][k]})</span>`).join("") +
-    `<span>${meas ? "Short ticks under the axis show the median of the 20 real answers." : `Short ticks under the axis show the averaged value of ${tp.samples} repeats, for 20 separate tries.`}</span>`;
-  const offTxt = off.some(Boolean) ? ` Answers slower than 14 ms are off the chart (${off.map((n, k) => n ? `${n} with ${k} correct` : "").filter(Boolean).join(", ")}).` : "";
+  $("histTitle").innerHTML = `${tr(meas ? "Response times measured on the board" : "Response times in the simulation")}, ${tr(mode === "learning" ? "learning firmware" : "hardened firmware")} ${tagHtml(meas ? "meas" : "sim")}`;
+  $("histLegend").innerHTML = PREFIX_COL.map((c, k) => `<span><i style="background:${c}"></i>${tr("correct digits: {k} ({g})", { k, g: ["0000", "1000", "1300", "1370"][k] })}</span>`).join("") +
+    `<span>${meas ? tr("Short ticks under the axis show the median of the 20 real answers.") : tr("Short ticks under the axis show the averaged value of {n} repeats, for 20 separate tries.", { n: tp.samples })}</span>`;
+  const offTxt = off.some(Boolean) ? tr(" Answers slower than 14 ms are off the chart ({list}).", { list: off.map((n, k) => n ? tr("{n} with correct digits: {k}", { n, k }) : "").filter(Boolean).join(", ") }) : "";
   $("histNote").textContent = (meas
-    ? `These are 20 real answers per guess from measurements/board-${mode === "learning" ? "vulnerable" : "hardened"}.csv. We left out the full PIN. It takes about 39 ms on both firmwares because the servo and LED switch on, and that has nothing to do with the PIN check.`
-    : `The simulation uses a ${T.BASE_US} µs round trip plus ${mode === "learning" ? "1500 µs for each correct digit" : "a fixed 8000 µs"}, with ${(tp.sigma / 1000).toFixed(2)} ms of noise and ${Math.round(tp.spike * 100)} % hiccups.`) + offTxt;
+    ? tr("These are 20 real answers per guess from measurements/board-{f}.csv. We left out the full PIN. It takes about 39 ms on both firmwares because the servo and LED switch on, and that has nothing to do with the PIN check.", { f: mode === "learning" ? "vulnerable" : "hardened" })
+    : tr("The simulation uses a {rt} µs round trip plus {fw}, with {s} ms of noise and {h} % hiccups.", { rt: T.BASE_US, fw: tr(mode === "learning" ? "1500 µs for each correct digit" : "a fixed 8000 µs"), s: fmtNum(tp.sigma / 1000, 2), h: Math.round(tp.spike * 100) })) + offTxt;
 }
 $$("[data-src]").forEach(b => b.onclick = () => {
   src = b.dataset.src;
@@ -814,23 +819,23 @@ let estT = 0, estRes = null;
 function scheduleEst() { estRes = null; renderSaw(); clearTimeout(estT); estT = setTimeout(() => { estRes = Object.keys(T.ESTIMATORS).map(k => [k, T.successRate(mode, k)]); renderEst(); renderSaw(); }, 160); }
 function renderEst() {
   if (!estRes) return;
-  $("estBox").innerHTML = `<div class="erow ehead"><span>averaging</span><span></span><span style="text-align:right">1 digit</span><span style="text-align:right">whole PIN</span></div>` +
-    estRes.map(([k, p]) => `<div class="erow${k === tp.estimator ? " cur" : ""}"><span>${esc(T.ESTIMATORS[k])}${k === tp.estimator ? " ◂" : ""}</span><span class="track"><span class="fill" style="width:${(p * 100).toFixed(1)}%"></span></span><b>${Math.round(p * 100)}%</b><span class="pin">${(p ** 4 * 100).toFixed(p ** 4 < 0.01 ? 2 : 0)}%</span></div>`).join("");
+  $("estBox").innerHTML = `<div class="erow ehead"><span>${tr("averaging")}</span><span></span><span style="text-align:right">${tr("1 digit")}</span><span style="text-align:right">${tr("whole PIN")}</span></div>` +
+    estRes.map(([k, p]) => `<div class="erow${k === tp.estimator ? " cur" : ""}"><span>${esc(T.ESTIMATORS[k])}${k === tp.estimator ? " ◂" : ""}</span><span class="track"><span class="fill" style="width:${(p * 100).toFixed(1)}%"></span></span><b>${Math.round(p * 100)}%</b><span class="pin">${fmtNum(p ** 4 * 100, p ** 4 < 0.01 ? 2 : 0)}%</span></div>`).join("");
 }
 // one plain sentence about what the current settings mean
 function sawText() {
   if (src === "meas" && view === "leak") return mode === "learning"
-    ? ["On the real board the four humps are clearly apart, 1.1 to 1.9 ms for each correct digit. A few answers are much faster or slower than the rest. That is why the attack uses the median.", "good"]
-    : ["On the real board the hardened humps all sit between about 10.3 and 10.8 ms, mixed together. The timing says nothing about the digits.", "good"];
+    ? [tr("On the real board the four humps are clearly apart, 1.1 to 1.9 ms for each correct digit. A few answers are much faster or slower than the rest. That is why the attack uses the median."), "good"]
+    : [tr("On the real board the hardened humps all sit between about 10.3 and 10.8 ms, mixed together. The timing says nothing about the digits."), "good"];
   const cur = estRes && estRes.find(e => e[0] === tp.estimator);
-  if (!cur) return ["Working out what these settings mean…", ""];
+  if (!cur) return [tr("Working out what these settings mean…"), ""];
   const p = cur[1], pin = p ** 4, pc = Math.round(p * 100), pp = Math.round(pin * 100);
-  if (mode === "hardened") return [`On the hardened firmware all the humps sit on top of each other, at about ${ms(T.BASE_US + T.RESP_US)}. No setting helps the attacker. One attack step is right about ${pc} % of the time, which is plain chance (10 %).`, "good"];
+  if (mode === "hardened") return [tr("On the hardened firmware all the humps sit on top of each other, at about {t}. No setting helps the attacker. One attack step is right about {pc} % of the time, which is plain chance (10 %).", { t: ms(T.BASE_US + T.RESP_US), pc }), "good"];
   const r = 1500 / tp.sigma;
-  const shape = r >= 4 ? "The humps are clearly apart. Even one answer usually shows how many digits were right."
-    : r >= 2 ? "The humps touch. One answer can mislead, so the attack depends on repeating each guess."
-    : "The humps overlap a lot. One answer says very little, and only many repeats can still pull them apart.";
-  return [`${shape} With ${tp.samples === 1 ? "one try" : tp.samples + " tries"} per guess, one attack step picks the right digit about ${pc} % of the time. The whole PIN comes out right about ${pp} % of the time.`, pp >= 90 ? "bad" : pp >= 40 ? "mid" : "good"];
+  const shape = r >= 4 ? tr("The humps are clearly apart. Even one answer usually shows how many digits were right.")
+    : r >= 2 ? tr("The humps touch. One answer can mislead, so the attack depends on repeating each guess.")
+    : tr("The humps overlap a lot. One answer says very little, and only many repeats can still pull them apart.");
+  return [tr("{shape} With {tries} per guess, one attack step picks the right digit about {pc} % of the time. The whole PIN comes out right about {pp} % of the time.", { shape, tries: tp.samples === 1 ? tr("one try") : tr("{n} tries", { n: tp.samples }), pc, pp }), pp >= 90 ? "bad" : pp >= 40 ? "mid" : "good"];
 }
 function renderSaw() {
   const [t, c] = sawText();
@@ -847,7 +852,7 @@ function resetCharts() {
     <div class="bars" id="cb${i}">${[5, 10].map(m => `<span class="gl" style="bottom:${m / 14 * 100}%">${m} ms</span>`).join("")}${Array.from({ length: 10 }, () => '<div class="b"></div>').join("")}</div>
     <div class="digs">${Array.from({ length: 10 }, (_, d) => `<span>${d}</span>`).join("")}</div></div>`).join("");
   $("guess").textContent = "_ _ _ _"; $("verdict").textContent = lv("ready"); $("verdict").className = "verdict";
-  $("attackExplain").textContent = "Run the attack and the explanation appears here.";
+  $("attackExplain").textContent = tr("Run the attack and the explanation appears here.");
   $("repOut").textContent = "";
 }
 async function attack() {
@@ -855,7 +860,7 @@ async function attack() {
   attackBusy = true; stopReq = false; $("run").disabled = true; $("rep").disabled = true; $("stop").disabled = false; resetCharts();
   const N = tp.samples, est = tp.estimator;
   $("verdict").textContent = lv("meas")(N);
-  log(`(Simulated attack in the browser. 40 candidates, ${N} tries each, ${T.ESTIMATORS[est].toLowerCase()}.)`, "c");
+  log(tr("(Simulated attack in the browser. 40 candidates, {n} tries each, {e}.)", { n: N, e: T.ESTIMATORS[est].toLowerCase() }), "c");
   let guess = "";
   const margins = [];
   for (let pos = 0; pos < T.PIN_LEN; pos++) {
@@ -874,7 +879,7 @@ async function attack() {
     const best = vals.indexOf(Math.max(...vals)), sorted = vals.slice().sort((a, b) => b - a);
     margins.push(sorted[0] - sorted[1]);
     bars[best].classList.add("win");
-    $("cm" + pos).textContent = lv("keeps")(best, ((sorted[0] - sorted[1]) / 1000).toFixed(2));
+    $("cm" + pos).textContent = lv("keeps")(best, fmtNum((sorted[0] - sorted[1]) / 1000, 2));
     guess += best;
     $("guess").textContent = (guess + "____".slice(guess.length)).split("").join(" ");
     await sleep(reduced ? 50 : 250);
@@ -882,10 +887,10 @@ async function attack() {
   const res = attempt(guess, "attack");
   const avg = margins.reduce((a, b) => a + b, 0) / margins.length / 1000;
   $("attackExplain").textContent = res.ok
-    ? `In each chart one bar stood out, by ${avg.toFixed(2)} ms on average. That digit made the lock answer slower because one more digit was correct. ${40 * N} requests were enough to find 1379.`
+    ? tr("In each chart one bar stood out, by {a} ms on average. That digit made the lock answer slower because one more digit was correct. {n} requests were enough to find 1379.", { a: fmtNum(avg, 2), n: 40 * N })
     : mode === "hardened"
-      ? `All the bars were about the same height, around ${ms(T.BASE_US + T.RESP_US)}. The "winner" in each chart was ahead by only ${avg.toFixed(2)} ms on average, and that is just noise. The guess ${guess} is random, so the lock said NO.`
-      : `The attack picked a wrong digit somewhere. With these settings the noise beat the leak at least once. Try more repeats or less noise.`;
+      ? tr("All the bars were about the same height, around {t}. The \"winner\" in each chart was ahead by only {a} ms on average, and that is just noise. The guess {g} is random, so the lock said NO.", { t: ms(T.BASE_US + T.RESP_US), a: fmtNum(avg, 2), g: guess })
+      : tr("The attack picked a wrong digit somewhere. With these settings the noise beat the leak at least once. Try more repeats or less noise.");
   endAttack(res.ok ? lv("found")(guess, 40 * N) : lv("failed")(guess), res.ok);
   return guess;
 }
@@ -897,31 +902,35 @@ $("run").onclick = attack;
 $("stop").onclick = () => { stopReq = true; };
 $("rep").onclick = () => {
   let ok = 0; for (let i = 0; i < 20; i++) if (T.attackOnce(mode) === T.SECRET) ok++;
-  $("repOut").textContent = `${ok} of 20 simulated attacks found 1379. That was on the ${mode} firmware with ${tp.samples} tries per guess, using the ${T.ESTIMATORS[tp.estimator].toLowerCase()}.`;
+  $("repOut").textContent = tr("{ok} of 20 simulated attacks found 1379. That was on the {fw} with {n} tries per guess, using the {e}.", { ok, fw: tr(mode === "learning" ? "learning firmware" : "hardened firmware"), n: tp.samples, e: T.ESTIMATORS[tp.estimator].toLowerCase() });
 };
 
 /* ======================================================================
    Real scale
    ====================================================================== */
-const sci = n => { if (n < 1e4) return String(n); const e = Math.floor(Math.log10(n)); return `${(n / 10 ** e).toFixed(1)} × 10<sup>${e}</sup>`; };
-const nsTxt = x => x < 1e3 ? x.toFixed(x < 10 ? 1 : 0) + " ns" : x < 1e6 ? (x / 1e3).toFixed(x < 1e4 ? 1 : 0) + " µs" : (x / 1e6).toFixed(1) + " ms";
+const reqWord = n => sk ? (n === 1 ? "požiadavka" : n < 5 ? "požiadavky" : "požiadaviek") : (n > 1 ? "requests" : "request");
+const sci = n => { if (n < 1e4) return String(n); const e = Math.floor(Math.log10(n)); return `${fmtNum(n / 10 ** e, 1)} × 10<sup>${e}</sup>`; };
+const nsTxt = x => x < 1e3 ? fmtNum(x, x < 10 ? 1 : 0) + " ns" : x < 1e6 ? fmtNum(x / 1e3, x < 1e4 ? 1 : 0) + " µs" : fmtNum(x / 1e6, 1) + " ms";
 function renderHonest() {
   const cyc = 1e9 / T.CPU_HZ, lo = T.CYCLES_PER_DIGIT[0] * cyc, hi = T.CYCLES_PER_DIGIT[1] * cyc, sig = tp.sigma * 1000;
   const pos = v => Math.max(0, Math.min(100, Math.log10(v) / 7 * 100));
   const rows = [
-    ["One CPU cycle at 240 MHz", cyc, cyc, "", ""],
-    ["Extra time per correct digit without our pause", lo, hi, "est", "EST"],
-    ["USB noise, as set in The leak", sig, sig, "", "SIM"],
-    ["Extra time per correct digit with our pause", 1.5e6, 1.5e6, "hot", ""],
-    ["USB round trip, median on the board", 2.921e6, 2.921e6, "", "MEAS"],
+    [tr("One CPU cycle at 240 MHz"), cyc, cyc, "", ""],
+    [tr("Extra time per correct digit without our pause"), lo, hi, "est", "EST"],
+    [tr("USB noise, as set in The leak"), sig, sig, "", "SIM"],
+    [tr("Extra time per correct digit with our pause"), 1.5e6, 1.5e6, "hot", ""],
+    [tr("USB round trip, median on the board"), 2.921e6, 2.921e6, "", "MEAS"],
   ];
-  $("scale").innerHTML = rows.map(([t, a, b, c, tag]) => `<div class="srow"><span>${esc(t)}${tag ? ` <span class="tag ${tag === "EST" ? "est" : tag === "SIM" ? "sim" : "meas"}">${tag}</span>` : ""}</span><span class="track"><span class="fill ${c}" style="width:${pos(b)}%"></span></span><b>${a === b ? nsTxt(a) : nsTxt(a).replace(" ns", "") + "–" + nsTxt(b)}</b></div>`).join("") +
+  $("scale").innerHTML = rows.map(([t, a, b, c, tag]) => `<div class="srow"><span>${esc(t)}${tag ? " " + tagHtml(tag === "EST" ? "est" : tag === "SIM" ? "sim" : "meas") : ""}</span><span class="track"><span class="fill ${c}" style="width:${pos(b)}%"></span></span><b>${a === b ? nsTxt(a) : nsTxt(a).replace(" ns", "") + "–" + nsTxt(b)}</b></div>`).join("") +
     `<div class="axis"><span></span><span class="ticks">${["1 ns", "10 ns", "100 ns", "1 µs", "10 µs", "100 µs", "1 ms", "10 ms"].map((l, i) => `<span style="left:${i / 7 * 100}%">${l}</span>`).join("")}</span><span></span></div>`;
   const d = (lo + hi) / 2, n = T.samplesNeeded(sig, d), secs = n * 2.921e-3, days = secs / 86400, nAmp = T.samplesNeeded(sig, 1.5e6);
-  $("honestCalc").innerHTML = `Without the pause you would need about <b class="mono">${sci(n)}</b> requests per guess to tell a right digit from a wrong one through ${nsTxt(sig)} of USB noise. That is roughly <b class="mono">${days >= 1 ? Math.round(days).toLocaleString("en") + " days" : (secs / 3600).toFixed(1) + " hours"}</b> for just one of the 40 guesses. With the 1.5 ms pause, <b class="mono">${nAmp}</b> request${nAmp > 1 ? "s" : ""} would be enough. The attack sends ${tp.samples} so that a few hiccups do not fool it. <span class="tag est">EST</span>`;
-  $("cycTab").innerHTML = `<tr><th>guess</th><th>correct digits</th><th>cycles for the compare</th><th>time</th></tr>` +
-    ["0000", "1000", "1300", "1370", "1379"].map((p, k) => { const c = 20 + 7 * Math.min(4, k + 1); return `<tr><td class="mono">${p}</td><td>${k}</td><td class="mono">≈ ${c}</td><td class="mono">${(c * cyc).toFixed(0)} ns</td></tr>`; }).join("") +
-    `<tr><td colspan="4" class="note" style="border:0">This assumes about 20 cycles of overhead and 7 more for each compared digit. The loop stops after the first wrong digit. 1370 still compares all four digits, the same as 1379.</td></tr>`;
+  $("honestCalc").innerHTML = tr("Without the pause you would need about {n} requests per guess to tell a right digit from a wrong one through {noise} of USB noise. That is roughly {t} for just one of the 40 guesses. With the 1.5 ms pause, {amp} would be enough. The attack sends {k} so that a few hiccups do not fool it. {tag}", {
+    n: `<b class="mono">${sci(n)}</b>`, noise: nsTxt(sig),
+    t: `<b class="mono">${days >= 1 ? Math.round(days).toLocaleString(sk ? "sk-SK" : "en") + " " + tr("days") : fmtNum(secs / 3600, 1) + " " + tr("hours")}</b>`,
+    amp: `<b class="mono">${nAmp}</b> ${reqWord(nAmp)}`, k: tp.samples, tag: tagHtml("est") });
+  $("cycTab").innerHTML = `<tr><th>${tr("guess")}</th><th>${tr("correct digits")}</th><th>${tr("cycles for the compare")}</th><th>${tr("time")}</th></tr>` +
+    ["0000", "1000", "1300", "1370", "1379"].map((p, k) => { const c = 20 + 7 * Math.min(4, k + 1); return `<tr><td class="mono">${p}</td><td>${k}</td><td class="mono">≈ ${c}</td><td class="mono">${fmtNum(c * cyc, 0)} ns</td></tr>`; }).join("") +
+    `<tr><td colspan="4" class="note" style="border:0">${tr("This assumes about 20 cycles of overhead and 7 more for each compared digit. The loop stops after the first wrong digit. 1370 still compares all four digits, the same as 1379.")}</td></tr>`;
 }
 
 /* ======================================================================
@@ -933,44 +942,44 @@ try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.do
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(progress)); } catch (e) { /* ignore */ } };
 let chapter = CHAPTERS[0].id;
 function renderToc() {
-  $("toc").innerHTML = CHAPTERS.map((c, i) => `<a href="#/learn/${c.id}" data-ch="${c.id}"${c.id === chapter ? ' aria-current="page"' : ""}><span class="n">${i + 1}</span>${esc(c.title)}${progress.done[c.id] ? '<span class="done" aria-label="done">✓</span>' : ""}</a>`).join("") +
-    `<a href="#/learn/experiments" data-ch="experiments"${chapter === "experiments" ? ' aria-current="page"' : ""}><span class="n">+</span>All experiments</a>`;
+  $("toc").innerHTML = CHAPTERS.map((c, i) => `<a href="#/learn/${c.id}" data-ch="${c.id}"${c.id === chapter ? ' aria-current="page"' : ""}><span class="n">${i + 1}</span>${esc(c.title)}${progress.done[c.id] ? '<span class="done" aria-label="${tr("done")}">✓</span>' : ""}</a>`).join("") +
+    `<a href="#/learn/experiments" data-ch="experiments"${chapter === "experiments" ? ' aria-current="page"' : ""}><span class="n">+</span>${tr("All experiments")}</a>`;
   const n = CHAPTERS.filter(c => progress.done[c.id]).length;
   $("pfill").style.width = (n / CHAPTERS.length * 100) + "%";
-  $("ptext").textContent = `${n} of ${CHAPTERS.length} chapters done`;
+  $("ptext").textContent = tr("{n} of {m} chapters done", { n, m: CHAPTERS.length });
 }
 function expCard(id) {
   const x = EXPERIMENTS[id]; if (!x) return "";
   return `<div class="exp" data-exp="${id}"><h4>${esc(x.title)}</h4><p>${x.setup}</p><p class="watch">${x.observe}</p>
-    <button class="btn go small" data-try="${id}">Try it${x.where && x.where !== "learn" ? `, opens ${{ leak: "The leak", attack: "Attack", bench: "the Bench" }[x.where]}` : ""}</button><div class="res" aria-live="polite"></div></div>`;
+    <button class="btn go small" data-try="${id}">${tr("Try it")}${x.where && x.where !== "learn" ? ", " + tr("opens {v}", { v: tr({ leak: "The leak", attack: "Attack", bench: "the Bench" }[x.where]) }) : ""}</button><div class="res" aria-live="polite"></div></div>`;
 }
 function renderLesson(id) {
   chapter = id;
   const L = $("lesson");
   if (id === "experiments") {
-    L.innerHTML = `<span class="kicker">Experiments</span><h2>Try it yourself</h2><p>Each card sets up the scene for you and tells you what to look for. The result shows up on the card.</p><div class="exps">${Object.keys(EXPERIMENTS).map(expCard).join("")}</div>`;
+    L.innerHTML = `<span class="kicker">${tr("Experiments")}</span><h2>${tr("Try it yourself")}</h2><p>${tr("Each card sets up the scene for you and tells you what to look for. The result shows up on the card.")}</p><div class="exps">${Object.keys(EXPERIMENTS).map(expCard).join("")}</div>`;
     renderToc(); return;
   }
   const i = CHAPTERS.findIndex(c => c.id === id), c = CHAPTERS[i];
   if (!c) return renderLesson(CHAPTERS[0].id);
-  L.innerHTML = `<span class="kicker">Chapter ${i + 1} of ${CHAPTERS.length}</span><h2>${esc(c.title)}</h2>
-    <div class="goal"><b>You will learn</b> ${c.goal}</div>
+  L.innerHTML = `<span class="kicker">${tr("Chapter {i} of {m}", { i: i + 1, m: CHAPTERS.length })}</span><h2>${esc(c.title)}</h2>
+    <div class="goal"><b>${tr("You will learn")}</b> ${c.goal}</div>
     ${c.body.map(p => `<p>${p}</p>`).join("")}
     ${c.code ? `<div class="codes">${c.code.map(k => `<div><b>${esc(k.title)}</b><pre>${esc(k.src)}</pre></div>`).join("")}</div>` : ""}
     ${c.demos && c.demos.length ? `<div class="demos">${c.demos.map(d => `<button class="btn" data-run="${esc(d.action)}">${esc(d.label)}</button>`).join("")}</div>` : ""}
-    <div class="task"><b>Your turn.</b> ${c.task}</div>
-    ${c.experiments && c.experiments.length ? `<h3>Experiments</h3><div class="exps">${c.experiments.map(expCard).join("")}</div>` : ""}
-    <h3>Two questions</h3>
+    <div class="task"><b>${tr("Your turn.")}</b> ${c.task}</div>
+    ${c.experiments && c.experiments.length ? `<h3>${tr("Experiments")}</h3><div class="exps">${c.experiments.map(expCard).join("")}</div>` : ""}
+    <h3>${tr("Two questions")}</h3>
     ${c.quiz.map((q, qi) => quizHTML(c.id, qi, q)).join("")}
-    <details class="eng"><summary>More detail, for engineers</summary><div class="dbody"><p>${c.engineer}</p></div></details>
-    <div class="chnav">${i > 0 ? `<a class="btn" href="#/learn/${CHAPTERS[i - 1].id}">← ${esc(CHAPTERS[i - 1].title)}</a>` : "<span></span>"}${i < CHAPTERS.length - 1 ? `<a class="btn go" href="#/learn/${CHAPTERS[i + 1].id}">Next, ${esc(CHAPTERS[i + 1].title.toLowerCase())} →</a>` : `<a class="btn go" href="#/learn/experiments">All experiments →</a>`}</div>`;
+    <details class="eng"><summary>${tr("More detail, for engineers")}</summary><div class="dbody"><p>${c.engineer}</p></div></details>
+    <div class="chnav">${i > 0 ? `<a class="btn" href="#/learn/${CHAPTERS[i - 1].id}">← ${esc(CHAPTERS[i - 1].title)}</a>` : "<span></span>"}${i < CHAPTERS.length - 1 ? `<a class="btn go" href="#/learn/${CHAPTERS[i + 1].id}">${tr("Next, {t}", { t: esc(CHAPTERS[i + 1].title.toLowerCase()) })} →</a>` : `<a class="btn go" href="#/learn/experiments">${tr("All experiments")} →</a>`}</div>`;
   renderToc();
   if (c.focus) focusPiece(c.focus); else resetView();
 }
 function quizHTML(cid, qi, q) {
   const key = cid + ":" + qi, a = progress.answers[key];
   return `<div class="quiz" data-q="${key}"><p class="q">${qi + 1}. ${q.q}</p><div class="opts">${q.options.map((o, oi) => `<button class="opt${a === oi ? (oi === q.correct ? " right" : " wrong") : ""}" data-o="${oi}">${o}</button>`).join("")}</div>
-    <p class="why"${a === undefined ? " hidden" : ""}>${a === undefined ? "" : (a === q.correct ? '<b class="ok">Right.</b> ' : '<b class="no">Not quite.</b> ') + q.why}</p></div>`;
+    <p class="why"${a === undefined ? " hidden" : ""}>${a === undefined ? "" : (a === q.correct ? `<b class="ok">${tr("Right.")}</b> ` : `<b class="no">${tr("Not quite.")}</b> `) + q.why}</p></div>`;
 }
 $("lesson").addEventListener("click", e => {
   const opt = e.target.closest(".opt");
@@ -980,7 +989,7 @@ $("lesson").addEventListener("click", e => {
     box.querySelectorAll(".opt").forEach(b => b.classList.remove("right", "wrong"));
     opt.classList.add(oi === q.correct ? "right" : "wrong");
     const why = box.querySelector(".why"); why.hidden = false;
-    why.innerHTML = (oi === q.correct ? '<b class="ok">Right.</b> ' : '<b class="no">Not quite.</b> Try another answer. ') + (oi === q.correct ? q.why : "");
+    why.innerHTML = (oi === q.correct ? `<b class="ok">${tr("Right.")}</b> ` : `<b class="no">${tr("Not quite.")}</b> ${tr("Try another answer.")} `) + (oi === q.correct ? q.why : "");
     progress.done[cid] = c.quiz.every((qq, j) => progress.answers[cid + ":" + j] === qq.correct);
     save(); renderToc(); return;
   }
@@ -1026,48 +1035,48 @@ function runAction(a) {
   if (k === "defaults") return setParams({ sigma: 300, samples: 15, spike: 0.02, estimator: "median" });
 }
 const EXP_RUN = {
-  async typeShort() { const before = lastAttempt; await typePin("137#"); return lastAttempt === before ? "No answer at all. The entry was shorter than 4 digits, so the firmware ignored it." : "The lock answered, which it should not have."; },
-  async typeLong() { const r = await typePin("13790#"); return `The lock answered ${r.ok ? "OK" : "NO"} after ${ms(r.t)}. ${r.ok ? "" : "The red LED lit and the lid stayed shut."}`; },
+  async typeShort() { const before = lastAttempt; await typePin("137#"); return lastAttempt === before ? tr("No answer at all. The entry was shorter than 4 digits, so the firmware ignored it.") : tr("The lock answered, which it should not have."); },
+  async typeLong() { const r = await typePin("13790#"); return tr("The lock answered {r} after {t}.", { r: r.ok ? "OK" : tr("NO"), t: ms(r.t) }) + " " + (r.ok ? "" : tr("The red LED lit and the lid stayed shut.")); },
   async wrongVsNear() {
     const a = await typePin("0000#"); await sleep(400); const b = await typePin("1370#");
-    return `0000 took ${ms(a.t)} and 1370 took ${ms(b.t)}. That is ${((b.t - a.t) / 1000).toFixed(2)} ms apart on the ${mode} firmware.`;
+    return tr("0000 took {a} and 1370 took {b}. That is {d} ms apart on the {fw}.", { a: ms(a.t), b: ms(b.t), d: fmtNum((b.t - a.t) / 1000, 2), fw: tr(mode === "learning" ? "learning firmware" : "hardened firmware") });
   },
-  async pushLid() { if (explodeK > 0) await animateExplode(0); const r = await handPull(40, 2000); return `The lid got to ${r.peak.toFixed(0)}° while the servo pushed back with up to ${r.tm.toFixed(1)} N·cm, which is all it has. This is simulated.`; },
+  async pushLid() { if (explodeK > 0) await animateExplode(0); const r = await handPull(40, 2000); return tr("The lid got to {p}° while the servo pushed back with up to {m} N·cm, which is all it has. This is simulated.", { p: r.peak.toFixed(0), m: fmtNum(r.tm, 1) }); },
   async lidLanding() {
-    if (!sim.powered) return "The board is restarting. Try again in a moment.";
+    if (!sim.powered) return tr("The board is restarting. Try again in a moment.");
     startOpenSeq(); let peak = 0, landed = false, rebound = 0; const t0 = performance.now();
     while (performance.now() - t0 < 3200) {
       const a = sim.th * P.R2D; peak = Math.max(peak, a);
       if (performance.now() - t0 > 1500) { if (a < 0.05) landed = true; else if (landed) rebound = Math.max(rebound, a); }
       await sleep(10);
     }
-    return `The lid peaked at ${peak.toFixed(1)}° when told 90°, and bounced back up ${rebound.toFixed(1)}° after landing. This is simulated.`;
+    return tr("The lid peaked at {p}° when told 90°, and bounced back up {r}° after landing. This is simulated.", { p: fmtNum(peak, 1), r: fmtNum(rebound, 1) });
   },
-  async noise() { setParams({ sigma: 1500, samples: 1, spike: 0.02, estimator: "median" }); location.hash = "#/leak"; return `One attack step is now right about ${Math.round(T.successRate(mode, "median") * 100)} % of the time.`; },
-  async repeat() { setParams({ sigma: 1500, samples: 60, spike: 0.02, estimator: "median" }); location.hash = "#/leak"; return `One attack step is now right about ${Math.round(T.successRate(mode, "median") * 100)} % of the time.`; },
+  async noise() { setParams({ sigma: 1500, samples: 1, spike: 0.02, estimator: "median" }); location.hash = "#/leak"; return tr("One attack step is now right about {p} % of the time.", { p: Math.round(T.successRate(mode, "median") * 100) }); },
+  async repeat() { setParams({ sigma: 1500, samples: 60, spike: 0.02, estimator: "median" }); location.hash = "#/leak"; return tr("One attack step is now right about {p} % of the time.", { p: Math.round(T.successRate(mode, "median") * 100) }); },
   async hiccups() {
     setParams({ sigma: 300, samples: 10, spike: 0.15, estimator: "mean" }); location.hash = "#/leak";
-    return `One step is right ${Math.round(T.successRate(mode, "mean") * 100)} % of the time with the plain mean and ${Math.round(T.successRate(mode, "median") * 100)} % with the median. The plain mean is selected now.`;
+    return tr("One step is right {a} % of the time with the plain mean and {b} % with the median. The plain mean is selected now.", { a: Math.round(T.successRate(mode, "mean") * 100), b: Math.round(T.successRate(mode, "median") * 100) });
   },
-  async hardenedAttack() { setMode("hardened"); location.hash = "#/attack"; await sleep(300); const g = await attack(); return g ? `It guessed ${g} and the lock answered ${g === T.SECRET ? "OK" : "NO"}.` : "Stopped."; },
+  async hardenedAttack() { setMode("hardened"); location.hash = "#/attack"; await sleep(300); const g = await attack(); return g ? tr("It guessed {g} and the lock answered {r}.", { g, r: g === T.SECRET ? "OK" : tr("NO") }) : lv("stopped"); },
   async brownout() {
     location.hash = "#/bench"; setPanel(true); $("powerBox").open = true; setR(3); await sleep(300);
     const r0 = resets; startOpenSeq(); await sleep(900);
-    return resets > r0 ? "Brown-out. The ESP32 reset and the lid fell shut. A separate 5 V supply fixes it." : "No reset this time. Raise the resistance a little and try again.";
+    return resets > r0 ? tr("Brown-out. The ESP32 reset and the lid fell shut. A separate 5 V supply fixes it.") : tr("No reset this time. Raise the resistance a little and try again.");
   },
 };
 async function runExperiment(id, out) {
   resetCode(true);                                                 // every experiment assumes the default code
   const x = EXPERIMENTS[id]; if (!x || !EXP_RUN[x.action]) return;
   const away = x.where && x.where !== "learn";             // result shown in a banner on the destination view
-  if (out) out.textContent = "Running…";
-  if (away) showBanner(x, "Running…");
+  if (out) out.textContent = tr("Running…");
+  if (away) showBanner(x, tr("Running…"));
   const r = await EXP_RUN[x.action]();
   if (out && out.isConnected) out.textContent = r;
   if (away) showBanner(x, r);
 }
 function showBanner(x, r) {
-  $("expBan").hidden = false; $("expBan").dataset.view = x.where; $("expBanT").textContent = "Experiment. " + x.title;
+  $("expBan").hidden = false; $("expBan").dataset.view = x.where; $("expBanT").textContent = tr("Experiment.") + " " + x.title;
   $("expBanW").innerHTML = x.observe; $("expBanR").textContent = r;
 }
 $("expBanX").onclick = () => { $("expBan").hidden = true; };
@@ -1077,14 +1086,14 @@ $("expBanBack").addEventListener("click", () => { $("expBan").hidden = true; });
    router
    ====================================================================== */
 const ROUTES = ["bench", "leak", "attack", "scale", "parts", "learn", "talk"];
-const NAMES = { bench: "Bench", leak: "The leak", attack: "Attack", scale: "Real scale", parts: "Parts", learn: "Learn", talk: "Presentation" };
+const NAMES = { bench: tr("Bench"), leak: tr("The leak"), attack: tr("Attack"), scale: tr("Real scale"), parts: tr("Parts"), learn: tr("Learn"), talk: tr("Presentation") };
 const WHY_NEXT = {
-  bench: "Type PINs, push the lid against the servo and watch the red LED.",
-  leak: "See why a wrong PIN answers faster than a nearly right one.",
-  attack: "Use that difference to recover the PIN one digit at a time.",
-  scale: "Find out why we had to make the leak 1.5 ms long on purpose.",
-  parts: "Look at the hardware and every wire behind these timings.",
-  learn: "Go through the whole project chapter by chapter, with questions.",
+  bench: tr("Type PINs, push the lid against the servo and watch the red LED."),
+  leak: tr("See why a wrong PIN answers faster than a nearly right one."),
+  attack: tr("Use that difference to recover the PIN one digit at a time."),
+  scale: tr("Find out why we had to make the leak 1.5 ms long on purpose."),
+  parts: tr("Look at the hardware and every wire behind these timings."),
+  learn: tr("Go through the whole project chapter by chapter, with questions."),
 };
 $$(".view").forEach(sec => {
   const i = ROUTES.indexOf(sec.dataset.view), prev = ROUTES[i - 1], next = ROUTES[i + 1] === "talk" ? undefined : ROUTES[i + 1];

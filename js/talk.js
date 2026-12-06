@@ -4,6 +4,7 @@
 // Live slides reuse the page's single WebGL host, keypad card and attack charts: they are moved
 // into the slide and moved back afterwards, never copied, because app.js finds them by id.
 import { MEASURED } from "./measured.js";
+import { lang as pageLang, hasPref, setLang } from "./i18n.js";
 import { TALK, SLIDES, INCIDENTS, SOURCES, TEAM } from "./talk-content.js";
 
 const $ = id => document.getElementById(id);
@@ -12,15 +13,15 @@ const mq = matchMedia("(prefers-reduced-motion: reduce)");
 const reduced = () => mq.matches;
 const STORE = "hacklock.talk.v1";
 
-let api = null, active = false, lang = "sk", path = "full", cur = 0, step = 0, built = "";
+let api = null, active = false, lang = hasPref ? pageLang : "sk", path = "full", cur = 0, step = 0, built = "";
 let tick = 0;
 const view = () => $("v-talk"), deck = () => $("talkDeck");
 
 /* ---------- preferences (localStorage is optional) ---------- */
 function loadPrefs() {
-  try { const p = JSON.parse(localStorage.getItem(STORE) || "{}"); if (p.lang === "en" || p.lang === "sk") lang = p.lang; if (p.path === "pitch" || p.path === "full") path = p.path; } catch (e) { /* private mode */ }
+  try { const p = JSON.parse(localStorage.getItem(STORE) || "{}"); if (p.path === "pitch" || p.path === "full") path = p.path; } catch (e) { /* private mode */ }
 }
-function savePrefs() { try { localStorage.setItem(STORE, JSON.stringify({ lang, path })); } catch (e) { /* ignore */ } }
+function savePrefs() { try { localStorage.setItem(STORE, JSON.stringify({ path })); } catch (e) { /* ignore */ } }
 const L = () => TALK[lang];
 
 /* ---------- paths ---------- */
@@ -419,7 +420,7 @@ export function initTalk(a) {
   v.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.id === "tkNext") next(); else if (b.id === "tkPrev") prev();
-    else if (b.id === "tkLang") { lang = lang === "sk" ? "en" : "sk"; savePrefs(); api.setLiveLang(lang); build(); document.documentElement.lang = lang; cur = Math.min(cur, SLIDES.length - 1); const c = deck().querySelector(".tslide.cur"); if (c) c.classList.remove("cur"); render(false); }
+    else if (b.id === "tkLang") { setLang(lang === "sk" ? "en" : "sk"); }
     else if (b.id === "tkPath") togglePath();
     else if (b.id === "tkExit") location.hash = "#/bench";
     else if (b.dataset.run) { api.attack(); }

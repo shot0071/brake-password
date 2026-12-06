@@ -56,7 +56,8 @@ export function estimate(xs, how) {
   const h = s.slice(0, Math.max(1, s.length >> 1));              // trimmed: mean of the fastest half
   return h.reduce((a, b) => a + b, 0) / h.length;
 }
-export const ESTIMATORS = { median: "Median (what attack.py uses)", trim: "Mean of the fastest half", mean: "Plain mean" };
+import { tr } from "./i18n.js";
+export const ESTIMATORS = { median: tr("Median (what attack.py uses)"), trim: tr("Mean of the fastest half"), mean: tr("Plain mean") };
 
 // Monte Carlo: probability that one attack position picks the right digit.
 // Nine wrong candidates have prefix k, the right one has k+1 (k = 0 is representative:
