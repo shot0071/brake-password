@@ -42,8 +42,8 @@ export const CHAPTERS = [
       "Both versions live in the same program. Press <code>A</code> on the keypad for the learning version or <code>B</code> for the hardened one. After power-up the board starts in the learning version.",
     ],
     code: [
-      { title: "Learning (vulnerable = true)", src: "for (int i = 0; i < PIN_LEN; i++) {\n  if (input[i] != SECRET[i]) return false;  // stops early\n  delayMicroseconds(LEAK_US);              // +1500 µs per correct digit\n}\nreturn true;" },
-      { title: "Hardened (vulnerable = false)", src: "volatile uint8_t diff = 0;\nfor (int i = 0; i < PIN_LEN; i++)\n  diff |= (uint8_t)(input[i] ^ SECRET[i]);  // no early exit\nreturn diff == 0;\n// handleAttempt() then waits until RESP_US = 8000 µs" },
+      { title: "Learning (vulnerable = true)", src: "for (int i = 0; i < PIN_LEN; i++) {\n  if (input[i] != secret[i]) return false;  // stops early\n  delayMicroseconds(LEAK_US);              // +1500 µs per correct digit\n}\nreturn true;" },
+      { title: "Hardened (vulnerable = false)", src: "volatile uint8_t diff = 0;\nfor (int i = 0; i < PIN_LEN; i++)\n  diff |= (uint8_t)(input[i] ^ secret[i]);  // no early exit\nreturn diff == 0;\n// handleAttempt() then waits until RESP_US = 8000 µs" },
     ],
     focus: "esp",
     demos: [{ label: "Zoom to the ESP32", action: "focus:esp" }],
@@ -97,7 +97,7 @@ export const CHAPTERS = [
       { q: "What is the 220 Ω resistor for?", options: ["To make the LED brighter", "To limit the current through the LED", "To store the PIN"], correct: 1,
         why: "By Ohm's law the current is about (3.3 V − 2 V) / 220 Ω, which is roughly 6 mA. The 2 V across the LED is a typical value for a red LED, not something we measured." },
     ],
-    engineer: "The red LED runs from GPIO 21 through 220 Ω to the anode, with the cathode to GND. It stays on for 200 ms, set through <code>redOffAt</code>. The firmware also drives two optional outputs, <code>LED_GREEN</code> on GPIO 19 and a buzzer on GPIO 5. Nothing is connected to either of them on our build. All outputs are switched off in <code>serviceOutputs()</code>, so they never delay the answer.",
+    engineer: "The red LED runs from GPIO 21 through 220 Ω to the anode, with the cathode to GND. It stays on for 200 ms, set through <code>redOffAt</code>. The firmware has unused optional outputs on GPIO 19 and GPIO 5. Nothing is connected to them, and no green LED is planned. All outputs are switched off in <code>serviceOutputs()</code>, so they never delay the answer.",
   },
   {
     id: "wiring",
@@ -181,7 +181,7 @@ export const CHAPTERS = [
       { q: "Would taking out only the 1.5 ms pause be a real fix?", options: ["Yes, completely", "No. The early exit still makes correct prefixes a little slower, it is just much harder to measure", "It would make the attack easier"], correct: 1,
         why: "Without the pause the leak is tiny, an estimated few CPU cycles per digit, but it is still there. A compare that always takes the same time removes it." },
     ],
-    engineer: "The constant-time compare is <code>diff |= input[i] ^ SECRET[i]</code> over all <code>PIN_LEN</code> bytes. <code>volatile</code> stops the compiler from cutting the loop short. After it comes <code>while (micros() - t0 &lt; RESP_US) {}</code>. <code>RESP_US</code> has to be longer than the slowest possible check. The board medians (measurements/RESULTS.md) were 10 788, 10 793, 10 377 and 10 345 µs for k = 0 to 3.",
+    engineer: "The constant-time compare is <code>diff |= input[i] ^ secret[i]</code> over all <code>PIN_LEN</code> bytes. <code>volatile</code> stops the compiler from cutting the loop short. After it comes <code>while (micros() - t0 &lt; RESP_US) {}</code>. <code>RESP_US</code> has to be longer than the slowest possible check. The board medians (measurements/RESULTS.md) were 10 788, 10 793, 10 377 and 10 345 µs for k = 0 to 3.",
   },
   {
     id: "limits",
