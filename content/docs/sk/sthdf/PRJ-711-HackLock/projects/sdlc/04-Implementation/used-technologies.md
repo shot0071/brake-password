@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "used technologies"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Hardvér, jazyky, knižnice a nástroje, ktoré repozitár HackLock naozaj používa."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "implementation", "technologies"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,19 @@ fm_reserved2: ""
 
 # 🧰 Used Technologies
 
-Jazyky, frameworky, knižnice a dôvody ich výberu.
+| Časť | Technológia | Na čo |
+|---|---|---|
+| Doska | ESP32 DevKit (ESP32-WROOM-32), jadro ESP32 pre Arduino | firmvér zámku |
+| Knižnice firmvéru | Keypad, ESP32Servo | čítanie klávesnice, ovládanie serva |
+| Simulácia firmvéru | Wokwi (`wokwi/diagram.json`, odkaz v hlavičke firmvéru) | skúšanie zapojenia bez hardvéru |
+| Nástroje na notebooku | Python 3, štandardná knižnica (`argparse`, `csv`, `statistics`, `socket`, `http.server`) | útok, emulátor, dashboard |
+| Sériová linka | pyserial 3.5 alebo novší | spojenie s doskou cez USB |
+| Grafy | matplotlib 3.5 alebo novší | `plot.py` a `selftest.py` |
+| 3D stránka | three.js r147 priamo v repozitári (`tools/web3d/site/vendor`) | 3D model, simulácia a prezentácia v prehliadači |
+| 3D model | OpenSCAD, Python s trimesh a numpy | krabička, modely dielov a ich export do GLB (`tools/web3d/build.py`) |
+| Diagramy | Enterprise Architect (`docs/uml/HackLock.qea`), Mermaid (`docs/diagrams.md`) | UML model a diagramy na GitHube |
+| Dokumentácia kurzu | šablóna kurzu s Docusaurus 3.9 | tieto stránky |
 
----
+Prečo práve toto. ESP32 je lacná doska s USB a programuje sa v Arduino IDE, ktoré poznáme. Python stačí na meranie času s presnosťou na mikrosekundy (`time.perf_counter`) a pyserial je jediná knižnica, ktorú treba na dosku. three.js je v repozitári priamo, aby 3D stránka fungovala aj bez internetu.
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

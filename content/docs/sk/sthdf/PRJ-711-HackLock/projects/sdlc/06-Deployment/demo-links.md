@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "demo links"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Repozitár HackLock a príkazy, ktorými sa spúšťajú ukážky."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "deployment", "demo"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,14 @@ fm_reserved2: ""
 
 # 🔗 Demo Links
 
-URL na demo, živé prostredie alebo prezentáciu videa.
+| Čo | Kde alebo ako |
+|---|---|
+| Repozitár | [github.com/shot0071/brake-password](https://github.com/shot0071/brake-password) |
+| 3D stránka a prezentácia | `python3 -m http.server -d tools/web3d/site 8000`, potom `http://localhost:8000` a prezentácia na `http://localhost:8000/#/talk` |
+| Dashboard pre projektor s doskou | `cd tools/show` a `python server.py --target serial:COM3:115200`, potom `http://127.0.0.1:8000/` |
+| Dashboard bez dosky | v jednom termináli `python emulator.py --mode vulnerable` v `tools/emulator`, v druhom `python server.py --target tcp:127.0.0.1:5555 --port 8010` v `tools/show` |
+| Útok na emulátor | postup na stránke [Setup Instructions](../04-Implementation/setup-instructions.md) |
 
----
+Vetva `gh-pages` na GitHube existuje, ale verejná stránka na `shot0071.github.io/brake-password` zatiaľ neodpovedá, preto odkaz neuvádzame.
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

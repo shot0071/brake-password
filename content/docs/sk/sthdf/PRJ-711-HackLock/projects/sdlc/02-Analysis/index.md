@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "02 Analysis"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Čo sme museli overiť, kým sme zámok postavili, a aké riziká sme videli."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "analysis", "hacklock"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,10 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# # 02 Analysis
+# 02 Analysis
 
-Analýza uskutočniteľnosti, rizík a alternatív riešenia.
+Pred stavbou sme potrebovali vedieť dve veci: či sa únik dá zmerať cez USB a či ho oprava naozaj odstráni. Metódu sme najprv overili na emulátore v Pythone a až potom na doske.
 
----
+- [Feasibility Study](./feasibility-study.md): čo sme overovali, riziká, alternatívy, ktoré sme nezvolili, a čo ukázali merania.
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../index.md)

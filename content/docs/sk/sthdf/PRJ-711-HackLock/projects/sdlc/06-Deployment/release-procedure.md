@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "release procedure"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Ako pracujeme s vetvami, ako zverejníme 3D stránku a ako sa vrátime k predošlej verzii."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "deployment", "git", "release"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,36 @@ fm_reserved2: ""
 
 # 🚀 Release Procedure
 
-Versioning, tagovanie, CI kroky, rollback plán.
+## Vetvy
 
----
+| Vetva | Na čo |
+|---|---|
+| `main` | firmvér, nástroje a merania. Mení ju tím firmvéru. Z ostatných vetiev do nej nič nepíšeme. |
+| `feature/template` | šablóna kurzu, dokumentácia, 3D stránka a prezentácia. Zmeny z `main` sem pravidelne zlučujeme (`git merge origin/main`). |
+| `gh-pages` | len obsah `tools/web3d/site`, pre GitHub Pages |
+
+Verzie neoznačujeme tagmi. Verzia je commit, firmvér a nástroje sa menia spolu v jednom commite (príklad je na stránke [Change Request](../09-ChangeManagement/change-request.md)).
+
+## Zverejnenie 3D stránky
+
+Priečinok `tools/web3d/site` je hotový statický web aj so zostaveným modelom. Z koreňa repozitára, na vetve s 3D stránkou:
+
+```bash
+git subtree push --prefix tools/web3d/site origin gh-pages
+```
+
+Potom niekto s právami správcu v nastaveniach repozitára (Settings, Pages) zvolí „Deploy from a branch“, vetvu `gh-pages` a priečinok `/ (root)`. Novšiu verziu zverejníme tak, že zmeny commitneme a príkaz spustíme znova.
+
+## Návrat k predošlej verzii
+
+Keď nová verzia 3D stránky nefunguje, vrátime vetvu `gh-pages` na predošlý commit:
+
+```bash
+git fetch origin gh-pages
+git log --oneline origin/gh-pages
+git push --force origin <predošlý-commit>:gh-pages
+```
+
+Pri firmvéri stačí nahrať `hacklock.ino` zo staršieho commitu. Kód zámku sa po reštarte aj tak vráti na `1379`.
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

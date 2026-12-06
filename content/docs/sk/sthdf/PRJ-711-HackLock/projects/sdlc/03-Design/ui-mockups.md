@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "ui mockups"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Skutočné obrazovky 3D stránky a dashboardu a rozloženie klávesnice zámku."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "design", "ui", "web3d"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,44 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# 🎨 UI Mockups
+# 🖥️ UI Mockups
 
-Návrhy obrazoviek (môžu byť odkazy na obrázky alebo nástroje).
+Nekreslili sme návrhy, rozhrania už existujú. Obrázky sú snímky obrazovky z prehliadača, okrem fotky zámku.
 
----
+## Fyzická klávesnica
+
+Klávesnica 4x4: cifry 0 až 9, `*` vymaže zadanie, `#` odošle pokus, `A` a `B` prepínajú režim, `C` začne nastavenie nového kódu.
+
+![Zámok zapojený na nepájivom poli](../04-Implementation/img/breadboard.jpg)
+
+## 3D stránka (`tools/web3d/site`)
+
+Stránka beží v prehliadači bez internetu. Model zámku, klávesnica aj útok sú simulácia podľa nášho firmvéru, časy na doske sú len v sekcii s nameranými hodnotami.
+
+Pracovný stôl s modelom a klávesnicou:
+
+![Pracovný stôl 3D stránky po zadaní 0000](./img/ui-bench.png)
+
+Klávesnica na stránke má rovnaké rozloženie ako skutočná.
+
+![Klávesnica na 3D stránke](./img/ui-keypad.png)
+
+Simulovaný sériový monitor po pokusoch `0000` a `1379`:
+
+![Simulovaný sériový monitor](./img/ui-serial.png)
+
+Útok s nastaveniami šumu a počtu opakovaní. Pod nastaveniami sú štyri grafy, v každom vyskočí stĺpec správnej cifry.
+
+![Simulovaný útok na 3D stránke](./img/ui-attack.png)
+
+Kurz v deviatich kapitolách s úlohami v 3D modeli:
+
+![Kurz na 3D stránke](./img/ui-learn.png)
+
+## Dashboard pre projektor (`tools/show`)
+
+Dashboard má tri karty: Machine reveal, Live keypad a Human vs machine. Na obrázku je Machine reveal po útoku. Dashboard bol pripojený na emulátor, nie na dosku.
+
+![Dashboard tools/show po útoku na emulátor](./img/ui-dashboard.png)
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

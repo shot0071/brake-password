@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "sdlc"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Prehľad deviatich fáz vývoja HackLocku, od požiadaviek po riadenie zmien."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "hacklock", "overview"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,23 +137,20 @@ fm_reserved2: ""
 
 # 🧭 Project Summary – SDLC v9 (Full Lifecycle)
 
-Tento priečinok obsahuje **9 etáp SDLC** – od požiadaviek po riadenie zmien.  
-Každá fáza má vlastný `index.md` so stručným opisom a úlohami.
+HackLock je kódový zámok s doskou ESP32, klávesnicou 4x4 a servom, ktoré otvára veko. Má dva režimy. V slabom režime kontrola PIN skončí pri prvej nesprávnej cifre, takže čas odpovede prezradí, koľko cifier sedí. V zabezpečenom režime porovná vždy celý PIN a odpovie po pevnom čase. Notebook meria čas odpovede cez USB a v slabom režime z neho zistí PIN. Útočíme len na vlastné zariadenie, je to učebná pomôcka.
 
----
+Fázy nižšie opisujú, ako sme projekt robili: čo sme chceli dosiahnuť, čo sme museli overiť, ako je zámok navrhnutý a postavený, ako sme ho testovali, ako sa spúšťa a zverejňuje, čo ešte chýba a ako sme riadili zmeny. Všetky čísla pochádzajú z repozitára, hlavne z `measurements/` a z firmvéru.
 
 ## 📂 Etapy SDLC
 
-1️⃣ [**Requirements**](./01-Requirements/index.md) – Zachytenie potrieb, cieľov a očakávaní používateľov.  
-2️⃣ [**Analysis**](./02-Analysis/index.md) – Analýza uskutočniteľnosti, rizík a alternatív riešenia.  
-3️⃣ [**Design**](./03-Design/index.md) – Návrh architektúry, dátového modelu a UI/UX.  
-4️⃣ [**Implementation**](./04-Implementation/index.md) – Realizácia návrhu – kód, konfigurácia, build pipeline.  
-5️⃣ [**Testing**](./05-Testing/index.md) – Overenie kvality – test cases, QA checklist, výsledky.  
-6️⃣ [**Deployment**](./06-Deployment/index.md) – Nasadenie riešenia, demo alebo prezentácia MVP.  
-7️⃣ [**Maintenance**](./07-Maintenance/index.md) – Údržba a drobné vylepšenia po nasadení.  
-8️⃣ [**Documentation**](./08-Documentation/index.md) – Používateľská a technická dokumentácia.  
+1️⃣ [**Requirements**](./01-Requirements/index.md) – Zachytenie potrieb, cieľov a očakávaní používateľov.
+2️⃣ [**Analysis**](./02-Analysis/index.md) – Analýza uskutočniteľnosti, rizík a alternatív riešenia.
+3️⃣ [**Design**](./03-Design/index.md) – Návrh architektúry, dátového modelu a UI/UX.
+4️⃣ [**Implementation**](./04-Implementation/index.md) – Realizácia návrhu – kód, konfigurácia, build pipeline.
+5️⃣ [**Testing**](./05-Testing/index.md) – Overenie kvality – test cases, QA checklist, výsledky.
+6️⃣ [**Deployment**](./06-Deployment/index.md) – Nasadenie riešenia, demo alebo prezentácia MVP.
+7️⃣ [**Maintenance**](./07-Maintenance/index.md) – Údržba a drobné vylepšenia po nasadení.
+8️⃣ [**Documentation**](./08-Documentation/index.md) – Používateľská a technická dokumentácia.
 9️⃣ [**Change Management**](./09-ChangeManagement/index.md) – Riadenie zmien – Change Log, Impact Analysis, CR.
-
----
 
 **Navigation:** [🏠 Home](../index.md) · Otvor niektorú z podpriečinkov ↑

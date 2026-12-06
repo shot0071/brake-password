@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "feasibility study"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Overenie, že únik sa dá zmerať, riziká projektu, zamietnuté alternatívy a výsledky meraní."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "analysis", "feasibility"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,41 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# 📈 Feasibility Study
+# 📊 Feasibility Study
 
-Technická, ekonomická a organizačná uskutočniteľnosť.
+## Čo sme museli dokázať
 
----
+Podľa `docs/scope.md` sme mali splniť tri veci. Rozdiel v čase odpovede medzi správnou a nesprávnou cifrou musí byť merateľný a opakovateľný. Nástroj musí nájsť štvorciferný PIN omnoho rýchlejšie ako hrubá sila. A v zabezpečenom režime musí ten istý nástroj zlyhať.
+
+## Riziká a čo sme s nimi spravili
+
+| Riziko (z `docs/scope.md`) | Čo sme spravili |
+|---|---|
+| Diely kupujeme za vlastné peniaze | Lacné bežné diely: ESP32 DevKit, membránová klávesnica, servo SG90. Rozpočet v README je asi 25 až 30 €. |
+| Šum časovania na ESP32 a USB zakryje únik | Metódu sme najprv overili na emulátore (`tools/emulator/emulator.py`). Útok opakuje každý pokus 15-krát a berie medián. Únik sme naschvál zväčšili na 1,5 ms na správnu cifru. |
+| Koordinácia tímu | Rozdelené roly: firmvér a bezpečnosť (Nazar), výroba a krabička (Mykola), dokumentácia, diagramy a 3D stránka (Viktor). |
+
+## Čo sme nezvolili
+
+Motorovú závoru. Podľa `docs/scope.md` boli pohyblivé mechanizmy hlavnou príčinou porúch v minulých projektoch, preto veko otvára jedno servo.
+
+Skutočný, nezväčšený únik. Procesor ESP32 beží na 240 MHz, takže bez pauzy by bol rozdiel medzi pokusmi len desiatky nanosekúnd (náš odhad). Odpoveď cez USB pritom trvá asi 2,4 ms a kolíše v desatinách milisekundy. Taký rozdiel by sa na hodine za pár minút nedal ukázať. Preto firmvér v slabom režime po každej správnej cifre čaká `LEAK_US = 1500` µs.
+
+Dva oddelené firmvéry. Na začiatku sa režim volil pri preklade cez `#define VULNERABLE`. Od 23. novembra 2026 je v jednom firmvéri prepínač za behu, viac na stránke [Change Request](../09-ChangeManagement/change-request.md).
+
+Sieť a mobilnú aplikáciu. Zámok komunikuje len cez USB, aby bol rozsah malý a útok zostal na našom stole.
+
+## Čo ukázali merania
+
+Na skutočnej doske (medián z 20 meraní, `measurements/RESULTS.md`):
+
+| správne cifry na začiatku | slabý režim | zabezpečený režim |
+|---:|---:|---:|
+| 0 | 2 921 µs | 10 788 µs |
+| 1 | 4 066 µs | 10 793 µs |
+| 2 | 5 928 µs | 10 377 µs |
+| 3 | 7 062 µs | 10 345 µs |
+
+V slabom režime čas rastie po schodoch a útok na doske našiel `1379`. Zabezpečený režim je rovný. Tým je projekt technicky uskutočniteľný. Detaily sú na stránke [Test Results](../05-Testing/test-results.md).
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

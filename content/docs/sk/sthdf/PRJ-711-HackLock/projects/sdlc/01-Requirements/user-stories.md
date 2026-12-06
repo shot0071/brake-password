@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "user stories"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Príbehy študenta, učiteľa a človeka, ktorý si súpravu postaví znova."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "requirements", "user-stories"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,7 +137,13 @@ fm_reserved2: ""
 
 # 🧑‍🤝‍🧑 User Stories
 
-Zapíš stručné príbehy používateľov (As a … I want … so that …).
+| # | Príbeh | Ako vieme, že je splnený |
+|---|---|---|
+| US1 | Ako študent chcem zadať PIN na klávesnici a vidieť, či zámok otvorí veko, aby som pochopil, čo zámok robí. | `1379` a `#` otvorí veko servom, zlý PIN rozsvieti červenú LED. |
+| US2 | Ako študent chcem vidieť, že nesprávny pokus s viac správnymi ciframi trvá dlhšie, aby som pochopil, odkiaľ únik pochádza. | Na doske trvá `0000` asi 2,9 ms a `1000` asi 4,1 ms (medián z 20 meraní). |
+| US3 | Ako študent chcem spustiť útok a vidieť, ako nájde PIN cifru po cifre, aby som videl, že útok naozaj funguje. | `attack.py recover` nájde `1379` a overí ho riadkom `TRY 1379 -> OK`. |
+| US4 | Ako študent chcem prepnúť zámok do zabezpečeného režimu a zopakovať útok, aby som videl, že oprava pomohla. | Kláves `B` alebo `MODE SAFE`, čas je rovný a útok tipne nesprávny PIN. |
+| US5 | Ako učiteľ chcem prepínať režimy a nastaviť nový kód bez nahrávania firmvéru, aby som hodinu nemusel prerušiť. | Klávesy `A`, `B` a `C` fungujú za behu. Nový kód platí do reštartu. |
+| US6 | Ako spolužiak, ktorý súpravu stavia znova, chcem mať v repozitári zapojenie, firmvér a postup, aby som ju postavil bez pomoci autorov. | `docs/WIRING.md`, `docs/USAGE.md` a stránka [Setup Instructions](../04-Implementation/setup-instructions.md). Či to zvládne niekto mimo tímu, sme zatiaľ neoverili. |
 
----
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

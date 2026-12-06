@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "03 Design"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Architektúra zámku, správy medzi notebookom a doskou a obrazovky, ktoré používateľ vidí."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "design", "hacklock"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,12 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# # 03 Design
+# 03 Design
 
-Návrh architektúry, dátového modelu a používateľského rozhrania.
+Zámok má dve časti: firmvér na ESP32 a nástroje na notebooku, ktoré cez USB posielajú pokusy a merajú čas. Databázu nemáme, dáta sú správy na sériovej linke a súbory CSV s meraniami.
 
----
+- [Architecture Diagram](./architecture-diagram.md): komponenty, nasadenie, zapojenie a správanie z modelu v Enterprise Architect.
+- [Data Model](./data-model.md): príkazy a odpovede na sériovej linke, pravidlá klávesnice a stĺpce CSV.
+- [UI Mockups](./ui-mockups.md): skutočné obrazovky 3D stránky, dashboardu a rozloženie klávesnice.
+
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../index.md)

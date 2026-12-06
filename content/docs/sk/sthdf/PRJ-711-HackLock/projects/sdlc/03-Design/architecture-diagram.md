@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "architecture diagram"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "Architektúra HackLock: komponenty, nasadenie, triedy firmvéru a správanie systému"
+description: "Komponenty, nasadenie, triedy a správanie HackLocku z modelu v Enterprise Architect."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "design", "architecture", "uml"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,20 +137,22 @@ fm_reserved2: ""
 
 # 🏗️ Architecture Diagram
 
-Architektúra HackLock zo vzoru Enterprise Architect. Systém tvorí firmvér na ESP32 a pomocný nástroj na notebooku, ktorý cez sériovú linku meria čas odozvy.
+Diagramy sú z nášho modelu v Enterprise Architect (`docs/uml/HackLock.qea`). Systém tvorí firmvér na ESP32 a nástroje na notebooku, ktoré cez sériovú linku posielajú pokusy a merajú čas odpovede.
 
 ## Komponenty
-Notebook (Python 3 + pyserial) obsahuje `AttackScript`, `TimingCollector` a `AnalysisAndPlots`. Firmvér na ESP32 má komponenty `KeypadInput`, `SerialCommandInput`, `PinChecker`, `LockActuator`, `ErrorIndicator` a `AttemptHandler`. `ResponsePadder` sa používa len v zabezpečenej verzii. `MlDetector` a `CycleCounter` sú zatiaľ len plánované.
+Na notebooku beží Python 3 s knižnicou pyserial. V modeli sú to komponenty `AttackScript`, `TimingCollector` a `AnalysisAndPlots`, v kóde súbory `tools/attack/attack.py` a `tools/attack/plot.py`. Vo firmvéri sú komponenty `KeypadInput`, `SerialCommandInput`, `PinChecker`, `LockActuator`, `ErrorIndicator` a `AttemptHandler`. `ResponsePadder` pracuje len v zabezpečenom režime. `MlDetector` a `CycleCounter` sú len plánované.
 
 ![Komponenty](./img/components.png)
 
 ## Nasadenie a zapojenie
-Notebook komunikuje s ESP32 DevKit cez USB sériovú linku (115200 baud). K ESP32 je pripojená klávesnica 4x4, servo SG90 (GPIO 18) a červená LED (GPIO 21). Zelená LED, bzučiak a kryt (3D tlač / FabLab) sú zatiaľ plánované alebo vo výrobe.
+Notebook je s doskou ESP32 DevKit spojený káblom USB, sériová linka beží na 115200 baud. K doske je pripojená klávesnica 4x4, servo SG90 na GPIO 18 a červená LED na GPIO 21. Bzučiak nie je zapojený. Krabička je navrhnutá v OpenSCAD.
 
-![Nasadenie](./img/deployment.png)
+Tento obrázok sme nakreslili podľa skutočného zapojenia. Model v Enterprise Architect ešte ukazuje aj diely, ktoré na doske nie sú.
+
+![Nasadenie a zapojenie](./img/nasadenie-a-zapojenie.png)
 
 ## Triedy firmvéru
-`HackLockController` používa rozhranie `PinChecker`, ktoré implementujú `VulnerablePinChecker` (učebná verzia) a `ConstantTimePinChecker` (zabezpečená verzia).
+Model ukazuje `HackLockController` a rozhranie `PinChecker` s dvoma implementáciami, `VulnerablePinChecker` pre slabý režim a `ConstantTimePinChecker` pre zabezpečený. Je to logický pohľad. V skutočnom firmvéri je to jedna funkcia `checkPin` a premenná `vulnerable`, ktorá vyberá jednu z dvoch vetiev.
 
 ![Triedy firmvéru](./img/firmware-classes.png)
 
@@ -162,13 +166,12 @@ Notebook komunikuje s ESP32 DevKit cez USB sériovú linku (115200 baud). K ESP3
 ### Spracovanie pokusu
 ![Aktivita spracovania pokusu](./img/activity-handle-attempt.png)
 
-### Útok na slabý (učebný) firmvér
-![Sekvencia útoku na učebný firmvér](./img/sequence-attack-learning.png)
+### Útok na slabý režim
+![Sekvencia útoku na slabý režim](./img/sequence-attack-learning.png)
 
-![Aktivita časového útoku](./img/activity-timing-attack.png)
+Aktivitu útoku v modeli zatiaľ nezobrazujeme. Píše sa v nej, že útok berie orezaný priemer, ale `tools/attack/attack.py` berie medián. Diagram treba opraviť, je to zapísané v [Improvement Log](../07-Maintenance/improvement-log.md).
 
-### Rovnaký útok na zabezpečený firmvér
-![Sekvencia útoku na zabezpečený firmvér](./img/sequence-attack-hardened.png)
+### Rovnaký útok na zabezpečený režim
+![Sekvencia útoku na zabezpečený režim](./img/sequence-attack-hardened.png)
 
----
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

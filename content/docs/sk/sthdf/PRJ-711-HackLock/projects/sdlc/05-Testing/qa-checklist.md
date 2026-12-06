@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "qa checklist"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Kontrolný zoznam z plánu projektu a stav každej položky."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "testing", "qa"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,32 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# 🧪 QA Checklist
+# ✅ QA Checklist
 
-Kontrolný zoznam kvality (lint, bezpečnosť, accessibility, performance).
+Body 0 až 9 sú z plánu projektu (`docs/hacklock-context.md`, časť 5), kritériá úspechu z `docs/scope.md`. Stav je podľa toho, čo je v repozitári.
 
----
+## Plán zámku
+
+| # | Bod | Stav | Dôkaz alebo čo chýba |
+|---|---|---|---|
+| 0 | Blink na ESP32 | bez záznamu | v repozitári nie je |
+| 1 | Klávesnica vypíše všetkých 16 kláves | hotové | test `sketch_nov08a`, rozloženie prepísané vo firmvéri |
+| 2 | Výstupy fungujú | čiastočne | servo a červená LED áno, bzučiak nie je zapojený |
+| 3 | Logika zámku | hotové | `1379` otvorí, zlý PIN dostane `NO` |
+| 4 | Sériový protokol | hotové | `TRY`, `PROBE`, `MODE`, `RESET` |
+| 5 | Únik viditeľný (histogramy pre 0 a 3 správne cifry oddelené o viac ako 3σ) | čiastočne | schody namerané na doske, histogramy s 3σ sme nerobili |
+| 6 | Útok nájde PIN 5-krát z 5 | čiastočne | na doske je zaznamenaný 1 úspešný beh (`measurements/run-recover.log`), na emulátore prešiel každý beh, ktorý sme spustili |
+| 7 | Obrana funguje | čiastočne | na doske je čas rovný, útok na zabezpečený režim na doske nie je zaznamenaný, na emulátore útok zlyhá |
+| 8 | Krabička | čiastočne | model v OpenSCAD hotový, tlač nie je potvrdená |
+| 9 | Strojové učenie s presnosťou nad 90 % | nehotové | len plán |
+
+## Kritériá úspechu
+
+| Kritérium | Stav |
+|---|---|
+| Rozdiel v čase medzi správnou a nesprávnou cifrou je merateľný a opakovateľný | splnené, 1,1 až 1,9 ms na cifru na doske |
+| Nástroj nájde PIN omnoho rýchlejšie ako hrubá sila | splnené, 600 meraní (40 rôznych pokusov po 15) namiesto až 10 000 kombinácií |
+| V zabezpečenom režime ten istý nástroj zlyhá | na emulátore splnené, na doske namerané rovné časy, samotný beh útoku chýba |
+| Niekto mimo tímu postaví súpravu len podľa repozitára | neoverené |
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

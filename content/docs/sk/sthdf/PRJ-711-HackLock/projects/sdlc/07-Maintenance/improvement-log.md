@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "improvement log"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Známe problémy HackLocku a nápady, čo zlepšiť."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "maintenance", "issues"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,19 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# 📒 Improvement Log
+# 🔧 Improvement Log
 
-Zoznam drobných vylepšení a opráv vykonaných po nasadení.
+| # | Problém alebo nápad | Prečo na tom záleží | Stav |
+|---|---|---|---|
+| 1 | Firmvér má bzučiak na GPIO 5. To je pin, ktorý ESP32 číta pri štarte (strapping pin). | Pripojený bzučiak môže ovplyvniť štart dosky. Plán v `docs/hacklock-context.md` uvádzal GPIO 22. | otvorené |
+| 2 | Firmvér má nepoužité voliteľné výstupy na GPIO 19 a GPIO 5 (bzučiak). Nič na nich nie je zapojené a zelenú LED neplánujeme. | Firmvér tie piny zbytočne prepína. Dajú sa vypnúť nastavením na `-1`, postup je v `docs/WIRING.md`. | otvorené |
+| 3 | Zámok nemá limit pokusov. | Hrubá sila funguje aj v zabezpečenom režime: 10 000 PIN po asi 10,8 ms je najviac asi 2 minúty (výpočet z nameraného času). | otvorené |
+| 4 | Režim časovania v taktoch procesora a rozpoznanie automatického hádania pomocou strojového učenia nie sú postavené. | Sú v pláne ako rozšírenie. | nehotové |
+| 5 | Merania na doske vznikli pred príkazom `PROBE`. | Pri celom PIN sa pohne servo a čas skočí na asi 39 ms. Nové meranie s `PROBE` by tento skok pri skenovaní nemalo. | otvorené |
+| 6 | Diagram aktivity útoku v Enterprise Architect píše o orezanom priemere, `attack.py` berie medián. | Model a kód sa nezhodujú. | otvorené |
+| 7 | Pri `PROBE` na doske zapíše `attack.py measure` do stĺpca `answer` celý riadok `RESULT`, nie len `OK` alebo `NO`. | Vyplýva to z kódu, kým to niekto neskontroluje na doske. Grafy to neovplyvní. | na overenie |
+| 8 | Klávesy `A`, `B` a `C` môže stlačiť ktokoľvek. | Kto stojí pri zámku, zmení režim aj kód. Pre učebnú pomôcku je to v poriadku, pre skutočný zámok nie. | zámerné |
 
----
+Opravené počas projektu: dlhší PIN ako 4 znaky (`13790`) už neotvorí, lebo firmvér kontroluje dĺžku vstupu. 6. decembra 2026 sme zosúladili dokumentáciu s kódom: `docs/USAGE.md`, `docs/WIRING.md`, `docs/diagrams.md`, `README.md` a `docs/hacklock-context.md` už nespomínajú zelenú LED, voľbu režimu pri preklade ani orezaný priemer a `measurements/RESULTS.md` má poznámku, že merania vznikli pred prepínačom za behu a pred `PROBE`.
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

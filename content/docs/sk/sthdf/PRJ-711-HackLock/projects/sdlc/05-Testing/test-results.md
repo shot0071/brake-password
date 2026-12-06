@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "test results"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Výsledky z emulátora a merania na skutočnej doske ESP32."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "testing", "results", "measurements"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,12 +137,11 @@ fm_reserved2: ""
 
 # 📊 Test Results
 
-Zhrnutie výsledkov testovania (reporty, screenshoty, metriky).
+## Meranie na skutočnej doske
 
-## Meranie času odozvy na reálnej doske
-Na ESP32 sme porovnali slabý firmvér (`VULNERABLE 1`) a zabezpečený firmvér (`VULNERABLE 0`), 20 vzoriek na kandidáta. Tajný PIN `1379` sa z časov odozvy podarilo získať na slabom firmvéri a nie na zabezpečenom.
+Merania sú z 16. novembra 2026. Vtedajší firmvér volil režim pri preklade (`VULNERABLE 1` pre slabý a `VULNERABLE 0` pre zabezpečený) a príkaz `PROBE` ešte neexistoval, nástroj posielal `TRY`. Každý pokus sme zmerali 20-krát a v tabuľke je medián (namerané, `measurements/RESULTS.md`).
 
-| správne cifry na začiatku | slabý firmvér (µs) | zabezpečený firmvér (µs) |
+| správne cifry na začiatku | slabý režim (µs) | zabezpečený režim (µs) |
 |---:|---:|---:|
 | 0 | 2 921 | 10 788 |
 | 1 | 4 066 | 10 793 |
@@ -148,11 +149,30 @@ Na ESP32 sme porovnali slabý firmvér (`VULNERABLE 1`) a zabezpečený firmvér
 | 3 | 7 062 | 10 345 |
 | 4 (celý PIN) | 39 189 | 38 888 |
 
-Slabý firmvér ukazuje rastúce schody (približne 1,1–1,9 ms na každú správnu cifru), zabezpečený je pri 0–3 správnych cifrách rovný. Skok pri 4 správnych cifrách je pri oboch rovnaký a je pravdepodobne dôsledok fyzického otvorenia zámku (servo, LED), nie porovnávania PIN.
+V slabom režime čas rastie po schodoch o 1,1 až 1,9 ms na každú správnu cifru. Zabezpečený režim je pri 0 až 3 správnych cifrách rovný okolo 10,4 ms: 8 ms pevnej odpovede a asi 2,4 ms cesta cez USB. Pri celom PIN skočia oba režimy na asi 39 ms. Pravdepodobne je to následok otvorenia zámku (servo a LED), nie porovnávania PIN.
 
 ![Čas odozvy podľa počtu správnych cifier](./img/board-leak.png)
 
-Podrobný rozbor je v `measurements/RESULTS.md` v koreni repozitára.
+Útok na slabý režim na doske našiel `1379` (`measurements/run-recover.log`). Správna cifra bola pred druhou najlepšou o 1,15 ms, 1,86 ms a 1,38 ms na pozíciách 1 až 3. Na štvrtej pozícii bol rozdiel 31 ms, lebo správny PIN pohol servom. Útok na zabezpečený režim na doske zaznamenaný nemáme.
 
----
+## Emulátor
+
+`python selftest.py` spustí emulátor v oboch režimoch, útok a meranie s 25 opakovaniami. Výsledok z nášho behu 6. decembra 2026 (namerané na notebooku, bez USB):
+
+| správne cifry na začiatku | slabý režim (µs) | zabezpečený režim (µs) |
+|---:|---:|---:|
+| 0 | 121 | 8 146 |
+| 1 | 1 679 | 8 226 |
+| 2 | 3 196 | 8 210 |
+| 3 | 4 700 | 8 217 |
+| 4 | 6 131 | 8 216 |
+
+V slabom režime útok našiel `1379`. V zabezpečenom tipol `0311` a dostal `NO`. Všetky kontroly skončili `PASS` a výpis riadkom `ALL GOOD - the experiment is crisp.`
+
+![Emulátor: schody po 1,5 ms a rovná čiara okolo 8,2 ms](./img/emulator-leak.png)
+
+## 3D stránka
+
+Útok na 3D stránke je simulácia, časy nie sú merané. Model je v `tools/web3d/site/js/timing.js`: základ 2900 µs (zaokrúhlené z nameraných 2921 µs), 1500 µs za každú správnu cifru a náhodný šum. V slabom režime nájde `1379` po 600 požiadavkách, v zabezpečenom zlyhá.
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

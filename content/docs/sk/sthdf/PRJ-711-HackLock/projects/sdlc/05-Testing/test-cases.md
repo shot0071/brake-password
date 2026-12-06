@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "test cases"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Vstupy, režimy a očakávané odpovede zámku, ktoré sme naozaj vyskúšali."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "testing", "test-cases"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,25 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# ✅ Test Cases
+# 🧪 Test Cases
 
-Zoznam test scenárov (ID, názov, kroky, očakávaný výsledok).
+Prostredie: D je skutočná doska, E je emulátor, W je 3D stránka v prehliadači.
 
----
+| ID | Vstup | Režim | Očakávaný výsledok | Čo to overuje | Kde |
+|---|---|---|---|---|---|
+| TC1 | `1379` a `#` | slabý aj zabezpečený | `OK`, servo otvorí veko na 1,5 s | správny PIN | D, W |
+| TC2 | `0000` a `#` | slabý aj zabezpečený | `NO`, červená LED na 200 ms | zlý PIN | D, W |
+| TC3 | `137` a `#` | oba | nič sa nestane, pokus sa neodošle | krátke zadanie z klávesnice | W, podľa kódu aj D |
+| TC4 | `TRY 13790` | oba | `NO` | kontrola dĺžky, dlhší PIN neotvorí | podľa kódu D a E |
+| TC5 | kláves `A` / `B` | | `MODE: VULNERABLE` / `MODE: HARDENED` | prepnutie režimu za behu | W, podľa kódu D |
+| TC6 | `C`, `2468`, `#`, potom `2468#` | slabý | `NEW CODE SET`, potom `OK` | nastavenie nového kódu | W |
+| TC7 | `PROBE 1379` | slabý | `RESULT OK`, servo sa nepohne | meranie bez pohybu serva | podľa kódu D |
+| TC8 | `attack.py recover` | slabý | nájde `1379`, `TRY 1379 -> OK` | útok funguje | D, E |
+| TC9 | `attack.py recover` | zabezpečený | nesprávny PIN, `NO` | obrana funguje | E |
+| TC10 | `attack.py measure` | slabý | čas rastie s počtom správnych cifier | schody | D, E |
+| TC11 | `attack.py measure --secret 1379` | zabezpečený | rovný čas pri 0 až 3 správnych cifrách | rovná čiara | D, E |
+| TC12 | `python selftest.py` | oba | všetky kontroly `PASS`, `ALL GOOD` | celý experiment naraz | E |
+
+„Podľa kódu“ znamená, že správanie vyplýva z firmvéru, ale samostatný záznam z dosky v repozitári nemáme.
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)

@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "01 Requirements"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Čo má HackLock robiť, pre koho je a aké podmienky musí splniť."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "requirements", "hacklock"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,17 +135,19 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# # 01 Requirements
+# 01 Requirements
 
-Zachytenie potrieb, cieľov a očakávaní používateľov. Pridaj user stories a nefunkčné požiadavky.
+Zámok má ukázať časový útok tak, aby ho študent videl, zmeral a potom videl, ako ho oprava zastaví. Používateľov máme troch: študenta na hodine, učiteľa, ktorý hodinu vedie, a človeka, ktorý si súpravu postaví podľa repozitára.
+
+- [User stories](./user-stories.md): čo chce každý z nich dosiahnuť.
+- [Nefunkčné požiadavky](./non-functional.md): cena, práca bez internetu, meranie cez USB, krabička a rozsah útoku.
 
 ## Prípady použitia
 ![Prípady použitia](../03-Design/img/use-cases.png)
 
 ## Požiadavky
-Požiadavky R1 až R8 a komponenty, ktoré ich pokrývajú (R8, detekcia automatického hádania pomocou ML, je plánovaná).
+Požiadavky R1 až R8 a komponenty, ktoré ich pokrývajú. R8, rozpoznanie automatického hádania pomocou strojového učenia, je len plánovaná.
 
 ![Požiadavky](../03-Design/img/requirements.png)
 
----
 **Navigation:** [⬆️ Up](../index.md) · [🏠 Home](../index.md)

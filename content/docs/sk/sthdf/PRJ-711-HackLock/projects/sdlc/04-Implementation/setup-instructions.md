@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "setup instructions"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Postup od nákupu dielov po prvé spustenie zámku a útoku, s doskou aj bez nej."
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sdlc", "implementation", "setup", "esp32"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 18:30"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,9 +135,80 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# ⚙️ Setup Instructions
+# 🛠️ Setup Instructions
 
-Kroky na spustenie projektu lokálne (prerequisites, príkazy, env).
+## Diely
 
----
+| Diel | Poznámka |
+|---|---|
+| ESP32 DevKit (38 pinov, ESP32-WROOM-32) | v Arduino IDE ako „ESP32 Dev Module“ |
+| membránová klávesnica 4x4 | konektor s 8 pinmi |
+| servo SG90 | polohové, 180° |
+| červená LED a odpor 220 Ω | |
+| nepájivé pole a prepojovacie káble | |
+
+Podľa rozpočtu v `README.md` stojí súprava asi 25 až 30 €.
+
+## Zapojenie
+
+| Diel | ESP32 |
+|---|---|
+| klávesnica, riadky 1 až 4 | GPIO 13, 14, 27, 26 |
+| klávesnica, stĺpce 1 až 4 | GPIO 25, 33, 32, 23 |
+| servo, signál (oranžový) | GPIO 18 |
+| servo, napájanie (červený) | 5 V (VIN) |
+| servo, zem (hnedý) | GND |
+| červená LED | GPIO 21 cez odpor 220 Ω, kratšia noha na GND |
+
+Ak sa doska reštartuje, keď sa pohne servo, napájaj servo z vlastného zdroja 5 V a spoj zeme. Podrobnosti sú v [docs/WIRING.md](https://github.com/shot0071/brake-password/blob/main/docs/WIRING.md).
+
+## Arduino a nahratie firmvéru
+
+1. V Arduino IDE otvor Boards Manager a nainštaluj **esp32** od Espressif.
+2. V Library Manager nainštaluj **Keypad** a **ESP32Servo**.
+3. Otvor `firmware/hacklock/hacklock.ino`, vyber „ESP32 Dev Module“ a správny port, daj Upload.
+
+## Prvé spustenie
+
+1. Otvor Serial Monitor na 115200 baud. Doska vypíše `HackLock ready.` a `MODE: VULNERABLE`.
+2. Na klávesnici zadaj `1379` a `#`. Servo otvorí veko a po 1,5 sekundy ho zatvorí.
+3. Zadaj `0000` a `#`. Rozsvieti sa červená LED.
+4. Zatvor Serial Monitor. Port môže mať otvorený len jeden program.
+
+## Útok z notebooku
+
+```bash
+cd tools/attack
+pip install -r requirements.txt
+python attack.py --target serial:COM3:115200 recover --length 4 --mode vuln
+```
+
+Na Linuxe je port napríklad `/dev/ttyUSB0`. Výpis končí riadkom `Verification: TRY 1379 -> OK  (correct)`.
+
+## Bez dosky: emulátor
+
+Stačí Python 3, ďalšie knižnice netreba.
+
+```bash
+cd tools/emulator
+python emulator.py --mode vulnerable
+```
+
+V druhom termináli:
+
+```bash
+cd tools/attack
+python attack.py --target tcp:127.0.0.1:5555 recover --length 4
+```
+
+Pre zabezpečený režim spusti emulátor s `--mode hardened`. Celý experiment naraz spustí `python selftest.py` v `tools/attack`. Pozor, prepíše `measurements/vulnerable.csv`, `measurements/hardened.csv` a `measurements/leak.png`.
+
+## 3D stránka
+
+```bash
+python3 -m http.server -d tools/web3d/site 8000
+```
+
+Potom otvor `http://localhost:8000`. Model je už zostavený, OpenSCAD treba len vtedy, keď meníš model (`python3 tools/web3d/build.py --clean`).
+
 **Navigation:** [⬆️ Up](./index.md) · [🏠 Home](../index.md)
