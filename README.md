@@ -112,6 +112,29 @@ On the keypad, `A` selects the weak mode, `B` the constant-time mode and `C` set
 
 ---
 
+## Course site (the teacher's template)
+
+The repository is built on the course template, a Docusaurus site that shows the course pages from `content/docs/sk/`. Our pages are in the menu under STHDF (SK), then PRJ-711-HackLock.
+
+You need Node.js 22 (see `.nvmrc`) and `make`.
+
+```bash
+cd publishing/docusaurus && npm install && cd ../..   # first time only
+make SY01-sync-content
+make dev
+```
+
+Open <http://localhost:3000>. Press `Ctrl+C` to stop the server. Run `make SY01-sync-content` again after you edit a page, because the site reads a copy of `content/docs`. The sync also rewrites three `KNIFE_Overview_*` files and creates `content/docs/en/knifes/knifes_overview/`. They are generated, so do not commit them. To drop them:
+
+```bash
+git restore content/docs/sk/knifes/knifes_overview
+rm -rf content/docs/en/knifes/knifes_overview
+```
+
+`make help` lists the other targets of the template.
+
+---
+
 ## Hardware
 
 | Part | Approx. price |
@@ -123,7 +146,7 @@ On the keypad, `A` selects the weak mode, `B` the constant-time mode and `C` set
 | Buzzer | ~€1 |
 | **Total** | **~€25-30** |
 
-The enclosure is designed in OpenSCAD for 3D printing (`hardware/enclosure/`).
+The enclosure is designed in OpenSCAD and 3D printed (`hardware/enclosure/`).
 
 ---
 
