@@ -87,7 +87,7 @@ You only need to rebuild the model after changing a file in `hardware/`. That ne
 
 The same page holds our presentation. Start the server as above and open <http://localhost:8000/#/talk>, or press **Present** in the top bar. The slides use the live 3D model, keypad and attack, so you do not have to switch between PowerPoint and a demo.
 
-- The talk opens in Slovak. **EN** switches to English, and the page remembers the choice.
+- The whole site is in English and Slovak. The **EN | SK** switch is in the top bar, and the page remembers the choice. The talk opens in Slovak the first time. Add `?lang=sk` or `?lang=en` to the address to force a language.
 - There are two paths through the same deck. It starts with a title slide (what HackLock is, the course and the team). **Pitch** has 9 slides and the full talk has 15. Press `P` to switch.
 - Arrows, Space, PageUp and PageDown move through the slides and their steps. Home and End jump to the start and the end. For full screen use the browser's own F11. On a touch screen, swipe.
 - Every slide has its own address, for example `#/talk/10.0`, so reloading or the back button keeps your place.

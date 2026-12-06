@@ -23,6 +23,10 @@
       <a href="#/learn" data-route="learn">Learn</a>
     </nav>
     <a class="present" href="#/talk" title="Open the presentation (Slovak, English switch inside)">Present</a>
+    <div class="seg langseg" role="group" aria-label="Language">
+      <button data-lang="en" aria-pressed="true">EN</button>
+      <button data-lang="sk" aria-pressed="false">SK</button>
+    </div>
     <div class="seg fwseg" role="group" aria-label="Firmware version">
       <button data-fw="learning" aria-pressed="true">Learning</button>
       <button data-fw="hardened" aria-pressed="false">Hardened</button>
@@ -325,8 +329,8 @@ python attack.py --target serial:/dev/ttyUSB0:115200 recover --length 4 --mode v
 </main>
 
 <footer class="foot"><div class="wrap">
-  <p>HackLock is a course project for STHDF 2026/27 at FIIT STU. It is a teaching aid, and it only ever attacks our own device.</p>
-  <p>What the labels mean. <span class="tag sim">SIM</span> is simulated on this page. That covers the response times (built from the firmware constants LEAK_US 1500 and RESP_US 8000, a 2.9 ms round trip from the board data, noise and hiccups), the servo, lid and supply physics, and the attack. <span class="tag est">EST</span> is our estimate, for example the SG90 current, friction and inertia, the lid mass, the supply values and the CPU cycles per digit. <span class="tag meas">MEAS</span> was measured on the board and comes from <code>measurements/board-*.csv</code>. <span class="tag asm">ASSUMED</span> marks the breadboard wiring. The 3D model is generated from OpenSCAD, in millimetres with Z up.</p>
+  <p>HackLock is a course project for Systémové myslenie v IT (SMVIT) 2026/27 at FIIT STU. It is a teaching aid, and it only ever attacks our own device.</p>
+  <p>What the labels mean. <span class="tag sim">SIM</span> marks what is simulated on this page: the response times (built from the firmware constants LEAK_US 1500 and RESP_US 8000, a 2.9 ms round trip from the board data, noise and hiccups), the servo, lid and supply physics, and the attack. <span class="tag est">EST</span> marks our estimates, for example the SG90 current, friction and inertia, the lid mass, the supply values and the CPU cycles per digit. <span class="tag meas">MEAS</span> marks what was measured on the board, from <code>measurements/board-*.csv</code>. <span class="tag asm">ASSUMED</span> marks the breadboard wiring. The 3D model is generated from OpenSCAD, in millimetres with Z up.</p>
 </div></footer>
 
 <div class="expban" id="expBan" role="status" aria-live="polite" hidden>

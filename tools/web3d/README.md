@@ -10,7 +10,7 @@ Six views sit in the top bar. Each has its own address (`#/bench`, `#/leak` and 
 - **Real scale** (`#/scale`) puts the unamplified early-exit difference, an estimate in CPU cycles, next to the USB noise and our 1.5 ms pause. It also works out how many samples an attack would need without the pause.
 - **Parts** (`#/parts`) has a card for each part, which flies the camera to it, and the wiring table.
 - **Learn** (`#/learn/<chapter>`) is the course. It has nine chapters, on the keypad, the ESP32 and the PIN check, the servo and lid, the red LED, wiring and power, the leak, the attack, the fix and the honest limits. Each chapter has a goal, an explanation, a 3D view, a task, experiment cards with a "Try it" button and two questions. The browser keeps your progress in `localStorage` (`hacklock.learn.v1`) when it is allowed to. All lesson text lives in `site/js/content.js`, so it can be translated.
-- **Presentation** (`#/talk/<slide>.<step>`, the **Present** button in the top bar) is our talk, built into the page. It opens in Slovak and **EN** switches to English. It opens with a title slide about the project, the course and the team. Two paths go through the same deck: **Pitch** (9 slides) and the full talk (15 slides, with a short overview of what comes next), switched with `P`. Arrows, Space, PageUp and PageDown step through, Home and End jump to the ends, full screen is the browser's F11, and touch screens can swipe. The slides scale to the window, and a slide that still does not fit scrolls inside itself. The live slides move the page's own 3D view, keypad and attack charts into the slide and give them back afterwards. Printing (save as PDF) gives one 16:9 page per slide of the chosen path. Real-world claims on the slides come only from `docs/talk/SOURCES.md`. For the real board, use `tools/show` (`python server.py --target serial:COM3:115200 --port 8001`).
+- **Presentation** (`#/talk/<slide>.<step>`, the **Present** button in the top bar) is our talk, built into the page. It opens in Slovak the first time, and the **EN | SK** switch in the top bar changes the language of the whole site. It opens with a title slide about the project, the course and the team. Two paths go through the same deck: **Pitch** (9 slides) and the full talk (15 slides, with a short overview of what comes next), switched with `P`. Arrows, Space, PageUp and PageDown step through, Home and End jump to the ends, full screen is the browser's F11, and touch screens can swipe. The slides scale to the window, and a slide that still does not fit scrolls inside itself. The live slides move the page's own 3D view, keypad and attack charts into the slide and give them back afterwards. Printing (save as PDF) gives one 16:9 page per slide of the chosen path. Real-world claims on the slides come only from `docs/talk/SOURCES.md`. For the real board, use `tools/show` (`python server.py --target serial:COM3:115200 --port 8001`).
 
 Labels on the page say where a number comes from. `SIM` is simulated, `EST` is our estimate, `MEAS` was measured on the board and `ASSUMED` is a guess about the wiring.
 
@@ -41,7 +41,10 @@ tools/web3d/
     ├── css/hacklock.css       # styles (local fonts only, no network)
     ├── img/                   # logo icon and favicon, cropped from docs/img/logo/HackLock.png
     ├── js/app.js              # router, scene, interface, charts, attack, Learn (ES module, three.js is a global)
-    ├── js/content.js          # lesson chapters and experiments (text only, translatable)
+    ├── js/content.js          # lesson chapters and experiments in English (text only)
+    ├── js/content-sk.js       # the same lessons and experiments in Slovak, same structure
+    ├── js/i18n.js             # language choice, tr() for texts and applyStatic() for index.html
+    ├── js/i18n-sk.js          # Slovak texts of the interface (key = the English text)
     ├── js/talk.js             # the presentation: slides, steps, paths, keys, print
     ├── js/talk-content.js     # slide text in Slovak and English, incidents and sources
     ├── css/talk.css           # slide layout on a 1600 x 900 frame, phone layout, print to PDF
@@ -94,6 +97,15 @@ A repository has only one Pages site. If the course Docusaurus site should be pu
 mkdir -p publishing/docusaurus/static/hacklock-3d
 cp -r tools/web3d/site/. publishing/docusaurus/static/hacklock-3d/
 ```
+
+## Languages
+
+English is the source language and Slovak is the second one. `js/i18n.js` keeps the choice in `localStorage` (`hacklock.lang`), and `?lang=sk` or `?lang=en` in the address forces it. Changing the language reloads the page and keeps the view.
+
+- Texts written in `index.html` and texts built in `js/app.js` are translated through `js/i18n-sk.js`. The key is the English text exactly as it appears in the source, and `{name}` marks a value that the code fills in. A missing key simply shows the English text.
+- The lessons and experiments are in `js/content.js` and `js/content-sk.js`. Both files have the same structure, so change them together.
+- The labels on numbers are words, not abbreviations: simulated, estimate, measured and assumed (in Slovak simulácia, odhad, namerané and predpoklad).
+- The serial monitor prints what the firmware prints, so it stays in English in both languages.
 
 ## What is simulated and what is assumed
 

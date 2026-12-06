@@ -194,7 +194,7 @@ export const CHAPTERS = [
       "<b>We made the leak bigger on purpose.</b> Without the 1.5 ms pause the difference would be tens of nanoseconds, far below the USB noise. The project shows how the attack works. It does not claim that every early-exit compare can be broken over USB.",
       "<b>Over-long PINs are refused.</b> An older note in our docs said 13790 opens the lock, because only 4 digits were compared. The current firmware checks the length first, so 13790 gets a NO.",
       "<b>The lid is not a strong lock.</b> A hobby servo with no latch can be forced open by hand. The simulation puts that at about 2 N on the front edge.",
-      "<b>Some of this page is simulated.</b> The response times, the servo and lid physics and the power supply all come from models. Numbers marked MEAS were measured on the real board.",
+      "<b>Some of this page is simulated.</b> The response times, the servo and lid physics and the power supply all come from models. Numbers marked as measured came from the real board.",
     ],
     focus: "box",
     demos: [{ label: "Try 13790#", action: "exp:long-pin" }],

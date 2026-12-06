@@ -336,3 +336,7 @@ html{color-scheme:dark}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-thumb{background:#2c3542;border:2px solid transparent;border-radius:8px;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:#4a596e;background-clip:padding-box}
+
+/* Language switch next to the firmware switch */
+.langseg{margin-left:6px}
+.langseg button{min-width:38px}
