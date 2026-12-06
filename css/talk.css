@@ -1,0 +1,313 @@
+/* HackLock talk. Every slide is laid out on one 1600 x 900 frame. js/talk.js sets --u (one frame unit
+   in px) and --k (the same as a plain number) from the window size, so the layout keeps its
+   proportions on any projector. Phones get a stacked layout instead (.tall). */
+
+body.talking { overflow: hidden }
+body.talking .topbar, body.talking footer.foot { display: none }
+.present { font: 600 15px var(--sans); color: #001a20; background: var(--cyan); text-decoration: none; padding: 8px 14px; border-radius: 9px; white-space: nowrap }
+.present:hover { filter: brightness(1.08) }
+
+.talkview { position: fixed; inset: 0; z-index: 50; background: var(--bg); padding: 0; outline: none; --u: 1px; --k: 1; color: var(--ink) }
+.talkview .tstage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden }
+.tdeck { position: relative; width: calc(var(--u) * 1600); height: calc(var(--u) * 900) }
+
+.tslide { position: absolute; inset: 0; display: none; flex-direction: column; gap: calc(var(--u) * 26); padding: calc(var(--u) * 76) calc(var(--u) * 100) calc(var(--u) * 64) }
+.tslide.cur { display: flex }
+.tslide { overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #334155 transparent }
+/* Slides are not focusable unless they have to scroll (js/talk.js scrollFocus). Such a slide shows a
+   short cyan mark at its top left while it has keyboard focus, never a frame around the slide edges. */
+.tslide:focus { outline: none }
+.tslide:focus-visible::before { content: ""; position: absolute; left: calc(var(--u) * 100); top: calc(var(--u) * 40); width: calc(var(--u) * 60); height: calc(var(--u) * 5); border-radius: calc(var(--u) * 3); background: var(--cyan) }
+.talkview.tall .tslide:focus-visible::before { left: calc(var(--u) * 34); top: calc(var(--u) * 24) }
+/* balanced slides: the block under the title sits in the middle of the free space, so no slide
+   leaves its bottom third empty. Content heights do not change between steps, so nothing jumps. */
+.tslide.bal > .tt + * { margin-top: auto }
+.tslide.bal > :last-child { margin-bottom: auto }
+/* timeline: the year line and a card of fixed minimum height are centred together */
+.k-timeline .tline { margin-top: auto }
+.tslide.k-timeline .tcard { min-height: calc(var(--u) * 380); margin-bottom: auto; gap: calc(var(--u) * 30); padding-top: calc(var(--u) * 30) }
+.tslide.k-timeline .tcard dl { row-gap: calc(var(--u) * 26) }
+.k-timeline .tline { margin-bottom: calc(var(--u) * 10) }
+
+/* ---------- title and agenda ---------- */
+.k-title { justify-content: center }
+.k-title .tin { display: grid; grid-template-columns: auto 1fr; column-gap: calc(var(--u) * 50); row-gap: calc(var(--u) * 14); align-items: center; max-width: calc(var(--u) * 1300) }
+.tlogo { grid-row: span 2; width: calc(var(--u) * 150); height: calc(var(--u) * 150) }
+.k-title .tt.big { font-size: calc(var(--u) * 96); align-self: end }
+.tsub { font: 400 calc(var(--u) * 30)/1.4 var(--sans); color: #cfd8e1; align-self: start; max-width: calc(var(--u) * 1000) }
+.tcourse { grid-column: 1 / -1; margin-top: calc(var(--u) * 36) !important; font: 500 calc(var(--u) * 23)/1.4 var(--sans); color: var(--mute) }
+.tteam { grid-column: 1 / -1; list-style: none; margin: 0; padding: calc(var(--u) * 22) 0 0; border-top: 1px solid var(--edge); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 30) }
+.tteam li { display: grid; gap: calc(var(--u) * 4) }
+.tteam b { font: 700 calc(var(--u) * 28) var(--sans) }
+.tteam .mono { font-size: calc(var(--u) * 19); color: var(--cyan) }
+.tteam span:last-child { font: 400 calc(var(--u) * 21)/1.35 var(--sans); color: var(--mute) }
+@media (prefers-reduced-motion: no-preference) {
+  .k-title.cur .tin { animation: tin-reveal .7s cubic-bezier(.25, 1, .5, 1) both }
+}
+@keyframes tin-reveal { from { opacity: 0; transform: translateY(calc(var(--u) * 14)) } to { opacity: 1; transform: none } }
+ol.agenda { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 44); counter-reset: part; max-width: calc(var(--u) * 1150) }
+ol.agenda li { counter-increment: part; display: grid; grid-template-columns: calc(var(--u) * 90) 1fr; column-gap: calc(var(--u) * 20); row-gap: calc(var(--u) * 6) }
+ol.agenda li::before { content: counter(part); grid-row: span 2; font: 700 calc(var(--u) * 54)/1 var(--mono); color: var(--cyan) }
+ol.agenda b { font: 700 calc(var(--u) * 34)/1.25 var(--sans) }
+ol.agenda span { font: 400 calc(var(--u) * 25)/1.4 var(--sans); color: #cfd8e1 }
+
+/* type, sized for a projector at the back of a classroom */
+.tslide .tt { font: 700 calc(var(--u) * 54.4)/1.1 var(--mono); letter-spacing: -.01em; margin: 0; max-width: calc(var(--u) * 1350); color: var(--ink) }
+.tslide .cap { font: 500 calc(var(--u) * 30.6)/1.35 var(--sans); margin: 0; max-width: calc(var(--u) * 1250); min-height: 2.7em; color: var(--ink) }
+.tslide .cap.big { font-size: calc(var(--u) * 32.3) }
+.tslide .cap.strong { font-weight: 600; min-height: 0 }
+.tslide .lead { font: 400 calc(var(--u) * 28.1)/1.4 var(--sans); color: #cfd8e1; margin: 0; max-width: calc(var(--u) * 1250) }
+.tslide .tfoot { font: 400 calc(var(--u) * 19.6)/1.4 var(--sans); color: var(--mute); margin: 0 }
+.tslide p { margin: 0 }
+.tslide code { font-family: var(--mono); color: var(--cyan); font-size: .95em }
+.tslide h3 { font: 700 calc(var(--u) * 27.2)/1.25 var(--mono); color: var(--ink); margin: 0 }
+/* a plain word ("namerané", "odhad") right after the number it describes, in the colour the viewer uses */
+.ttag { font: 600 .78em var(--sans); margin-left: .35em; white-space: nowrap }
+.ttag.est { color: #e9b759 } .ttag.meas { color: #62d595 }
+
+/* steps: parts of a slide appear as the presenter clicks */
+.tslide [data-from] { opacity: 0; transition: opacity .35s cubic-bezier(.25, 1, .5, 1) }
+.tslide [data-from].on { opacity: 1 }
+.tslide [data-upto].off { opacity: 0; visibility: hidden }
+
+/* ---------- 1 hook ---------- */
+.hrows { display: grid; gap: calc(var(--u) * 34); margin-top: calc(var(--u) * 40) }
+.hrow { display: grid; grid-template-columns: calc(var(--u) * 80) calc(var(--u) * 190) calc(var(--u) * 140) 1fr calc(var(--u) * 210); align-items: center; gap: calc(var(--u) * 24) }
+.hlock { width: calc(var(--u) * 62); height: calc(var(--u) * 74) }
+.padlock path { stroke: var(--ink) } .padlock rect { fill: #1b2430; stroke: var(--ink); stroke-width: 4 }
+.hrow b { font-size: calc(var(--u) * 54.4) }
+.hrow .no { font: 700 calc(var(--u) * 42.5) var(--mono); color: var(--red) }
+.hbar { height: calc(var(--u) * 36); background: #ffffff0b; border-radius: calc(var(--u) * 6); overflow: hidden }
+.hbar i { display: block; height: 100%; background: #7d8fa3; transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.25, 1, .5, 1) }
+.hrow.b .hbar i { background: var(--cyan) }
+.hbar.on i { transform: scaleX(var(--w)) }
+.hval { font-size: calc(var(--u) * 37.4); text-align: right }
+.hrow.b .hval { color: var(--cyan) }
+.hsrc { font: 400 calc(var(--u) * 19.6) var(--sans); color: var(--mute) }
+.k-hook .cap { font-size: calc(var(--u) * 37.4); font-weight: 600 }
+
+/* ---------- 2 zoom ---------- */
+/* the zoomed views cut through the board: fade the picture out at its edges instead of a hard frame */
+.zsvg { flex: 1; min-height: 0; width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent); mask-composite: intersect }
+.zkp { fill: #11161c; stroke: #2a3442; stroke-width: 3 } .zk { fill: #2f6fae } .zk.hot { fill: #3b8fe0; stroke: var(--cyan); stroke-width: 4 }
+.zkt { fill: #fff; font: 700 32px var(--mono); text-anchor: middle }
+.zw { stroke: #00d4f566; stroke-width: 3; fill: none }
+.zboard { fill: #0f1d2a; stroke: #24445f; stroke-width: 3 } .zp { fill: #c9a34a } .zl { fill: #8a96a3 }
+.zchip { fill: #161b22; stroke: #3a4656; stroke-width: 2 }
+.zmem { fill: #0b0e12; stroke: var(--cyan); stroke-width: .6 }
+.zmc { fill: #fff; font: 700 11px var(--mono) } .zmh { fill: var(--cyan); font: 500 7px var(--mono) }
+.zb { fill: #1b2430; stroke: #3a4656; stroke-width: .4 } .zb.one { fill: #00d4f5 }
+.zbt { font: 600 8px var(--mono); text-anchor: middle; fill: #9aa7b4 } .zb.one + .zbt { fill: #001a20 }
+.zlab { fill: var(--mute); font: 500 28px var(--sans); text-anchor: middle } .zlab.sm { font-size: 9px } .zlab.xs { font-size: 4.5px }
+
+/* ---------- 3 loop ---------- */
+.loopw { display: grid; grid-template-columns: calc(var(--u) * 190) 1fr calc(var(--u) * 320); gap: calc(var(--u) * 30); align-items: start; margin-top: calc(var(--u) * 10) }
+.rowlabs { display: grid; grid-template-rows: calc(var(--u) * 150) calc(var(--u) * 150) calc(var(--u) * 96); gap: calc(var(--u) * 16); padding-top: calc(var(--u) * 16); font: 600 calc(var(--u) * 20.4) var(--sans); color: var(--mute) }
+.rowlabs span { align-self: center }
+.bytes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 18) }
+.bcol { display: grid; grid-template-rows: calc(var(--u) * 150) calc(var(--u) * 150) calc(var(--u) * 96); gap: calc(var(--u) * 16); padding: calc(var(--u) * 14); border: calc(var(--u) * 2) solid transparent; border-radius: calc(var(--u) * 12); transition: opacity .3s, border-color .3s }
+.bcol.now { border-color: var(--cyan); background: #00d4f50c }
+.bcol.dead { opacity: .3 }
+.bc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 6) }
+.bc b { font-size: calc(var(--u) * 45.9); line-height: 1 }
+.bc .hx { font-size: calc(var(--u) * 18.7); color: var(--mute) }
+.bits { display: flex; gap: calc(var(--u) * 4) }
+.bits i { width: calc(var(--u) * 20); height: calc(var(--u) * 30); border: calc(var(--u) * 1.5) solid #3a4656; border-radius: calc(var(--u) * 3) }
+.bits i.one { background: #9aa7b4; border-color: #9aa7b4 }
+.bits i.diff { background: var(--red); border-color: var(--red) }
+.xr .verd { font: 700 calc(var(--u) * 20.4) var(--sans) } .verd.good { color: var(--green) } .verd.bad { color: var(--red) }
+.ticks { display: flex; flex-direction: column; gap: calc(var(--u) * 10); padding-top: calc(var(--u) * 16) }
+.tlab { font: 600 calc(var(--u) * 20.4) var(--sans); color: var(--mute) }
+.tnum { font-size: calc(var(--u) * 102); line-height: 1; color: var(--cyan) }
+.tnote { font: 400 calc(var(--u) * 16.1)/1.35 var(--sans); color: var(--mute) }
+.tcmp { display: grid; gap: calc(var(--u) * 6); font: 500 calc(var(--u) * 19.6) var(--sans); margin-top: calc(var(--u) * 14) }
+
+/* ---------- 4 fix, 12 measured: two columns ---------- */
+.tslide .two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 60); align-items: start }
+.tslide .side { display: flex; flex-direction: column; gap: calc(var(--u) * 16) }
+.tslide pre.code { margin: 0; background: #07090c; border: 1px solid var(--edge); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 18) calc(var(--u) * 22); font: 500 calc(var(--u) * 15.7)/1.55 var(--mono); font-variant-ligatures: none; color: var(--ink); white-space: pre; overflow: hidden }
+.cbars { display: grid; gap: calc(var(--u) * 12) }
+.cb { display: grid; grid-template-columns: calc(var(--u) * 110) 1fr calc(var(--u) * 70); gap: calc(var(--u) * 14); align-items: center; font: 500 calc(var(--u) * 22.1) var(--sans) }
+.cb .track { height: calc(var(--u) * 24); background: #ffffff0b; border-radius: calc(var(--u) * 4); overflow: hidden }
+.cb .track i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); transition: transform .8s cubic-bezier(.25, 1, .5, 1) }
+.cbars.var i { background: #e9b759 } .cbars.flat i { background: var(--cyan) }
+.cbars.on .track i { transform: scaleX(var(--w)) }
+.cb b { text-align: right }
+.k-fix pre.code { min-height: calc(var(--u) * 186) }
+.side .cyc { font: 600 calc(var(--u) * 18.7) var(--sans); color: #e9b759; margin-top: calc(var(--u) * 6) }
+.side .why { font: 400 calc(var(--u) * 24.6)/1.4 var(--sans); color: var(--ink) }
+.side .why.wait { color: var(--cyan); font-weight: 600 }
+
+/* ---------- 6 timeline ---------- */
+.tline { position: relative; height: calc(var(--u) * 110); margin-top: calc(var(--u) * 10) }
+.tax { position: absolute; left: 3%; right: 3%; top: 50%; height: calc(var(--u) * 3); background: #334155 }
+.tm { position: absolute; top: 50%; transform: translate(-50%, -50%); background: var(--panel); border: calc(var(--u) * 2) solid #3a4656; color: var(--mute); font: 600 calc(var(--u) * 22.1) var(--mono); padding: calc(var(--u) * 8) calc(var(--u) * 16); border-radius: calc(var(--u) * 30); cursor: pointer }
+.tm.seen { border-color: #00d4f577; color: var(--ink) }
+.tm.sel { background: var(--cyan); border-color: var(--cyan); color: #001a20 }
+.tcard { display: flex; flex-direction: column; gap: calc(var(--u) * 20); padding-top: calc(var(--u) * 16) }
+.tch { display: flex; align-items: baseline; flex-wrap: wrap; gap: calc(var(--u) * 12) calc(var(--u) * 26) }
+.tch .yr { font-size: calc(var(--u) * 51); color: var(--cyan); line-height: 1 }
+.tch h3 { font-size: calc(var(--u) * 34) }
+.rel { font: 600 calc(var(--u) * 17) var(--sans); padding: calc(var(--u) * 6) calc(var(--u) * 12); border-radius: calc(var(--u) * 20) }
+.rel.bug { color: #ff9b9b; background: #ff5a5a1f } .rel.idea { color: #e9b759; background: #f5b9421f } .rel.family { color: #5fdcf2; background: #00d4f51f }
+.tcard dl { display: grid; grid-template-columns: calc(var(--u) * 260) 1fr; gap: calc(var(--u) * 16) calc(var(--u) * 30); margin: 0 }
+.tcard dt { font: 600 calc(var(--u) * 19.6) var(--sans); color: var(--mute); padding-top: calc(var(--u) * 4) }
+.tcard dd { font: 400 calc(var(--u) * 24.6)/1.35 var(--sans); margin: 0; max-width: calc(var(--u) * 1050) }
+.srcs { font: 400 calc(var(--u) * 17.8) var(--sans); color: var(--mute) }
+.tslide a { color: var(--cyan) }
+.tall-list { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 14) calc(var(--u) * 40) }
+.tpi { font: 400 calc(var(--u) * 16.1)/1.35 var(--sans) } .tpi .yr { color: var(--cyan) } .tpi .rel { font-size: calc(var(--u) * 12.8) }
+
+/* ---------- 7 family ---------- */
+.fam { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 80); margin-top: calc(var(--u) * 30) }
+.fcol { display: flex; flex-direction: column; gap: calc(var(--u) * 18) }
+.fcol + .fcol { border-left: 1px solid var(--edge); padding-left: calc(var(--u) * 60) }
+.fcol h3 { font-size: calc(var(--u) * 34) }
+.fcol .fl { font-size: calc(var(--u) * 21.2); color: var(--cyan) }
+.fcol p { font: 400 calc(var(--u) * 25.5)/1.4 var(--sans) }
+.fmid { font: 500 calc(var(--u) * 22.9) var(--sans); color: #e9b759 }
+
+/* ---------- 8 lock, 9 live: the 3D host and the keypad move in here ---------- */
+.tslide .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: calc(var(--u) * 50); flex: 1; min-height: 0 }
+.tslide .split.live { grid-template-columns: minmax(0, 1fr) auto; align-items: start }
+.tslot { position: relative; min-height: 0 }
+.s3d { height: 100%; min-height: calc(var(--u) * 300) }
+.s3d > .viewer { height: 100% }
+.tslide .hint3d { display: none }
+.tslide .hud { zoom: calc(var(--k) * 1.4) }
+.lcol { display: flex; flex-direction: column; gap: calc(var(--u) * 20); height: 100%; min-height: 0 }
+.lcol .s3d { flex: 1; height: auto }
+.lockside { display: flex; flex-direction: column; gap: calc(var(--u) * 28); min-height: 0 }
+ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 18); font: 400 calc(var(--u) * 26.4)/1.4 var(--sans) }
+.laptop { width: calc(var(--u) * 380); height: auto }
+.lt { fill: none; stroke: #c7d0da; stroke-width: 3 } .usb { fill: none; stroke: var(--cyan); stroke-width: 4 }
+.ltt { fill: var(--mute); font: 500 22px var(--sans); text-anchor: middle } .ltt.sm { font-size: 18px }
+.tslide .mode { font: 600 calc(var(--u) * 20.4) var(--mono); color: var(--cyan); white-space: nowrap }
+.kslot .card { zoom: calc(var(--k) * 1.12); width: 340px; max-width: 100% }
+.kslot .card .note, .kslot .card h3 { display: none }
+.hints { font-size: calc(var(--u) * 23.8) !important; gap: calc(var(--u) * 8) !important }
+
+/* attack band: digit display, buttons and mode in one row, the four charts under it */
+.arow { display: flex; align-items: center; gap: calc(var(--u) * 30) }
+.gslot { zoom: calc(var(--k) * 0.95); flex: none; min-width: 250px }
+.gslot .guess { font-size: 40px; margin: 0 0 4px }
+.gslot .verdict { font-size: 15px; max-width: 360px; min-height: 0 }
+.mrow { display: flex; flex-wrap: nowrap; gap: calc(var(--u) * 12); align-items: center }
+.tbtn { font: 600 calc(var(--u) * 20.4) var(--sans); color: var(--ink); background: var(--panel); border: calc(var(--u) * 2) solid var(--edge2); border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 11) calc(var(--u) * 18); cursor: pointer; white-space: nowrap }
+.tbtn:hover { border-color: var(--cyan) }
+.tbtn.go { background: var(--cyan); border-color: var(--cyan); color: #001a20 }
+.cslot { zoom: calc(var(--k) * 1.05) }
+.cslot .ch { padding: 10px }
+.tslide .cslot .bars { height: 120px }
+.leads { display: grid } .leads > .lead { grid-area: 1 / 1 }
+.tslide.k-attack .cslot .bars { height: 210px }
+.k-attack .tfoot { max-width: calc(var(--u) * 1300) }
+
+/* ---------- 12 measured ---------- */
+.mt { border-collapse: collapse; font: 500 calc(var(--u) * 25.5) var(--sans); margin-bottom: calc(var(--u) * 14) }
+.mt th { font-weight: 600; font-size: calc(var(--u) * 17.8); color: var(--mute); text-align: left; padding: calc(var(--u) * 8) calc(var(--u) * 26) calc(var(--u) * 8) 0 }
+.mt td { padding: calc(var(--u) * 9) calc(var(--u) * 26) calc(var(--u) * 9) 0; border-top: 1px solid var(--edge) }
+.msvg { width: 100%; height: auto } .msvg .ax { stroke: #334155; stroke-width: 2 }
+.bw { fill: var(--cyan) } .bh { fill: #7d8fa3 }
+.legend2 { font: 500 calc(var(--u) * 18.7) var(--sans); color: var(--mute) }
+.legend2 i { display: inline-block; width: calc(var(--u) * 22); height: calc(var(--u) * 14); margin: 0 calc(var(--u) * 8) 0 calc(var(--u) * 16); vertical-align: middle }
+.legend2 .kw { background: var(--cyan) } .legend2 .kh { background: #7d8fa3 }
+.show { margin-top: auto; display: flex; flex-direction: column; gap: calc(var(--u) * 10); font: 500 calc(var(--u) * 22.1) var(--sans) }
+.show pre.code { max-width: calc(var(--u) * 900) }
+
+/* ---------- 13 limits ---------- */
+.lims { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto auto; gap: calc(var(--u) * 40) calc(var(--u) * 70); margin-top: calc(var(--u) * 20) }
+.lim { display: flex; flex-direction: column; gap: calc(var(--u) * 12); font: 400 calc(var(--u) * 23.8)/1.4 var(--sans) }
+.lim.big { grid-row: span 2 }
+.lim .lk { font: 700 calc(var(--u) * 28.9)/1.25 var(--sans) }
+.lnum { font-size: calc(var(--u) * 39.1); color: var(--cyan); line-height: 1.1; white-space: nowrap }
+.k-limits .lims, .k-team .teamw { margin-top: auto; margin-bottom: auto }
+
+/* ---------- 14 team ---------- */
+.teamw { display: grid; grid-template-columns: 1fr 1.25fr; gap: calc(var(--u) * 80); margin-top: calc(var(--u) * 24) }
+.people { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 28) }
+.people b { display: block; font: 700 calc(var(--u) * 30.6) var(--sans) }
+.people span { font: 400 calc(var(--u) * 22.1) var(--sans); color: var(--mute) }
+.biz { display: flex; flex-direction: column; gap: calc(var(--u) * 18); font: 400 calc(var(--u) * 24.6)/1.4 var(--sans) }
+.biz .lk { font: 700 calc(var(--u) * 27.2) var(--sans) }
+.biz .scope { font-size: calc(var(--u) * 19.6); color: var(--mute) }
+
+/* ---------- 15 sources ---------- */
+.srcl { margin: 0; padding-left: 1.4em; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 16) calc(var(--u) * 60); font: 400 calc(var(--u) * 18.7)/1.3 var(--sans) }
+.talkview.tall .srcl { grid-template-columns: 1fr }
+.srcl .url { display: block; font-size: calc(var(--u) * 12.8); color: var(--dim); overflow-wrap: anywhere }
+
+/* ---------- chrome: quiet toolbar, progress hairline ---------- */
+.tbar { position: absolute; top: 10px; right: 12px; display: flex; align-items: center; gap: 6px; opacity: .45; transition: opacity .2s; z-index: 3 }
+.tbar:hover, .tbar:focus-within { opacity: 1 }
+.tk { font: 600 13px var(--sans); color: var(--ink); background: #151a21e6; border: 1px solid var(--edge); border-radius: 7px; padding: 6px 10px; cursor: pointer; min-height: 32px }
+.tk:hover { border-color: var(--cyan) }
+#tkPrev, #tkNext { font-size: 18px; line-height: 1; padding: 4px 12px }
+.tkpos { font-size: 12px; color: var(--mute); min-width: 3.4em; text-align: center; white-space: nowrap }
+.tprog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ffffff0d; z-index: 3 }
+.tprog i { display: block; height: 100%; background: var(--cyan); transform-origin: left; transform: scaleX(0); transition: transform .4s cubic-bezier(.25, 1, .5, 1) }
+.talkview :is(.tk, .tbtn, .tm):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px }
+.printonly { display: none }
+
+/* ---------- phones and portrait screens: stack everything, scroll inside the stage ---------- */
+.talkview.tall .tstage { display: block; overflow: auto; -webkit-overflow-scrolling: touch }
+.talkview.tall .tdeck { width: 100%; height: auto; min-height: 100% }
+.talkview.tall .tslide { position: relative; min-height: 100%; padding: calc(var(--u) * 90) calc(var(--u) * 34) calc(var(--u) * 60) }
+.talkview.tall .tslide .tt { font-size: calc(var(--u) * 49.3) }
+.talkview.tall :is(.two, .split, .split.live, .fam, .lims, .teamw) { grid-template-columns: 1fr }
+.talkview.tall .loopw { grid-template-columns: auto minmax(0, 1fr) }
+.talkview.tall .loopw .ticks { grid-column: 1 / -1 }
+.talkview.tall .rowlabs { font-size: calc(var(--u) * 17); grid-template-rows: calc(var(--u) * 150) calc(var(--u) * 150) calc(var(--u) * 96); max-width: calc(var(--u) * 90) }
+.talkview.tall .fcol + .fcol { border-left: 0; padding-left: 0; border-top: 1px solid var(--edge); padding-top: calc(var(--u) * 30) }
+.talkview.tall .s3d { height: calc(var(--u) * 560); min-height: 0 }
+.talkview.tall .hrow { grid-template-columns: calc(var(--u) * 70) calc(var(--u) * 170) calc(var(--u) * 120) 1fr; row-gap: calc(var(--u) * 8) }
+.talkview.tall .hval { grid-column: 4; text-align: left }
+.talkview.tall .tcard dl { grid-template-columns: 1fr }
+.talkview.tall .lim.big { grid-row: auto }
+.talkview.tall .tall-list { grid-template-columns: 1fr }
+.talkview.tall .tteam { grid-template-columns: 1fr }
+.talkview.tall .k-title .tt.big { font-size: calc(var(--u) * 80) }
+.talkview.tall .tbar { top: auto; bottom: 6px; right: 6px; left: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; background: #0e1116f2; padding: 4px; border-radius: 10px; border: 1px solid var(--edge); opacity: 1 }
+.talkview.tall .tstage { bottom: 54px }
+.talkview.tall .tprog { bottom: 52px }
+.talkview.tall .tk { flex: none }
+.talkview.tall .bits { gap: calc(var(--u) * 2) }
+.talkview.tall .bits i { width: calc(var(--u) * 16); height: calc(var(--u) * 26) }
+.talkview.tall .bcol { padding: calc(var(--u) * 6) }
+.talkview.tall .bytes { gap: calc(var(--u) * 8) }
+.talkview.tall .tslide { padding-top: calc(var(--u) * 50) }
+.talkview.tall .kslot .card, .talkview.tall .gslot, .talkview.tall .cslot { zoom: 1 }
+.talkview.tall .arow, .talkview.tall .mrow { flex-wrap: wrap }
+.talkview.tall .split.live { grid-template-columns: 1fr }
+
+@media (prefers-reduced-motion: reduce) {
+  .talkview *, .talkview *::before { transition: none !important }
+}
+
+/* ---------- print: every slide of the chosen path, last step, one per 16:9 page ---------- */
+@media print {
+  @page { size: 1600px 900px; margin: 0 }
+  body.talking { overflow: visible; background: var(--bg) }
+  body.talking * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  body.talking main > .view:not(#v-talk), body.talking #viewerHome, body.talking .expban { display: none !important }
+  .talkview.printing { position: static; --u: 1px !important; --k: 1 !important }
+  .talkview.printing .tstage { position: static; display: block; overflow: visible }
+  .talkview.printing .tdeck { width: 1600px; height: auto }
+  .talkview.printing .tslide { display: none; position: relative; width: 1600px; height: 900px; break-after: page; page-break-after: always; overflow: hidden }
+  .talkview.printing .tslide.inpath { display: flex }
+  .talkview.printing :is(.tbar, .tprog) { display: none !important }
+  .talkview.printing .printonly { display: block; color: var(--mute); font: 400 20px var(--sans) }
+  .talkview.printing .s3d .printonly { height: 100% }
+  .talkview.printing .s3d img.snap { width: 100%; height: 88%; object-fit: contain; display: block }
+  .talkview.printing :is(.tbtn, .mrow) { display: none }
+  .talkview.printing [data-from] { opacity: 1 }
+  .talkview.printing .tin { animation: none !important }
+}
+
+/* the Present link needs room in the phone top bar: keep the icon, drop the wordmark */
+@media (max-width: 480px) {
+  .brand span { display: none }
+  .present { padding: 7px 11px; font-size: 14px }
+}

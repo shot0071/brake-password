@@ -6,6 +6,7 @@ import * as P from "./physics.js";
 import * as T from "./timing.js";
 import { MEASURED } from "./measured.js";
 import { CHAPTERS, EXPERIMENTS } from "./content.js";
+import { initTalk, enterTalk, leaveTalk, talkKeysActive } from "./talk.js";
 
 const $ = id => document.getElementById(id);
 const $$ = sel => [...document.querySelectorAll(sel)];
@@ -38,6 +39,17 @@ const EXPLODE = { lid: [0, 0, 75], servo: [40, 0, 0], kp: [0, -45, 0], led: [0, 
 let mode = "learning", entry = "", attackBusy = false, stopReq = false, typing = false, view = "bench";
 let src = "sim", lastAttempt = null;
 const tp = T.params;
+// strings of the live widgets that the talk (js/talk.js) borrows. English on the site, Slovak in a Slovak talk.
+const LV = {
+  en: { digit: "Digit", waiting: "waiting", measuring: "measuring…", keeps: (b, d) => `keeps ${b}, ${d} ms ahead of the next`, ready: "Ready. Run the attack on the current firmware.",
+    meas: n => `Measuring 10 candidates for each digit, ${n} tries each…`, found: (g, n) => `Found the PIN ${g} with ${n} requests. The lid opens.`, failed: g => `The attack failed. It guessed ${g} and the lock answered NO.`,
+    stopped: "Stopped.", okOpen: "OK, open", no: "NO", noLen: "NO (length)", lastT: "last response time", lastR: "last answer" },
+  sk: { digit: "Cifra", waiting: "čaká", measuring: "meria…", keeps: (b, d) => `drží ${b}, o ${d} ms pred ďalšou`, ready: "Pripravené. Spustite útok v aktuálnom režime.",
+    meas: n => `Meriam 10 kandidátov na každú cifru, každý ${n}-krát…`, found: (g, n) => `PIN ${g} nájdený po ${n} požiadavkách. Veko sa otvára.`, failed: g => `Útok zlyhal. Tipol ${g} a zámok odpovedal NIE.`,
+    stopped: "Zastavené.", okOpen: "OK, otvorené", no: "NIE", noLen: "NIE (dĺžka)", lastT: "posledný čas odpovede", lastR: "posledná odpoveď" },
+};
+let liveLang = "en", modeHook = null;
+const lv = k => LV[liveLang][k];
 
 /* ======================================================================
    serial log (simulated firmware output)
@@ -69,8 +81,10 @@ document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;
   if (t.matches("input,select,textarea")) return;
-  if (!["bench", "learn", "parts"].includes(view)) return;              // the keypad is only on these views
-  const interactive = t.matches("button,a,summary,[tabindex]");
+  const inTalk = view === "talk";
+  if (!["bench", "learn", "parts"].includes(view) && !(inTalk && talkKeysActive())) return;   // the keypad is only on these views (and on live slides)
+  if (inTalk && (e.key === "Escape" || e.key === " ")) return;          // in the talk, Esc leaves full screen and Space moves on
+  const interactive = t.matches("button,a,summary,[tabindex]") && t.id !== "v-talk";
   if (interactive && (e.key === "Enter" || e.key === " ")) return;       // let buttons and links work
   const k = e.key === "Enter" ? "#" : (e.key === "Escape" || e.key === "Backspace") ? "*" : e.key.length === 1 ? e.key.toUpperCase() : "";
   if (KEYS.flat().includes(k)) { press(k); e.preventDefault(); }
@@ -133,7 +147,7 @@ function attempt(pin, srcName, quiet) {
     log("< " + (ev.ok ? "OK" : "NO") + "      (" + ms(t) + " on the laptop)", ev.ok ? "o" : "n");
     log("RESULT " + (ev.ok ? "OK " : "NO ") + T.resultLineUs(mode, ev.k), "c");
     $$(".lastT").forEach(e => { e.firstChild.nodeValue = ms(t); });
-    $$(".lastR").forEach(e => { e.firstChild.nodeValue = ev.ok ? "OK, open" : ev.lenOk ? "NO" : "NO (length)"; e.className = "fig lastR " + (ev.ok ? "ok" : "no"); });
+    $$(".lastR").forEach(e => { e.firstChild.nodeValue = ev.ok ? lv("okOpen") : ev.lenOk ? lv("no") : lv("noLen"); e.className = "fig lastR " + (ev.ok ? "ok" : "no"); });
   }
   if (ev.ok) openLock(); else deny();
   return lastAttempt;
@@ -682,6 +696,7 @@ function setMode(m, force) {
   $$(".fwnow").forEach(e => { e.textContent = "Firmware " + (m === "learning" ? "learning (it leaks)" : "hardened"); });
   if (!force) log(modeLine(), "t");
   resetCharts(); resample(); scheduleEst(); drawKeyIdea();
+  if (modeHook) modeHook(m);
 }
 $$("[data-fw]").forEach(b => b.onclick = () => setMode(b.dataset.fw));
 
@@ -828,10 +843,10 @@ function renderSaw() {
 const charts = $("charts");
 const SCALE = 14000;
 function resetCharts() {
-  charts.innerHTML = [0, 1, 2, 3].map(i => `<div class="ch"><b>Digit ${i + 1}</b><span class="meta" id="cm${i}">waiting</span>
+  charts.innerHTML = [0, 1, 2, 3].map(i => `<div class="ch"><b>${lv("digit")} ${i + 1}</b><span class="meta" id="cm${i}">${lv("waiting")}</span>
     <div class="bars" id="cb${i}">${[5, 10].map(m => `<span class="gl" style="bottom:${m / 14 * 100}%">${m} ms</span>`).join("")}${Array.from({ length: 10 }, () => '<div class="b"></div>').join("")}</div>
     <div class="digs">${Array.from({ length: 10 }, (_, d) => `<span>${d}</span>`).join("")}</div></div>`).join("");
-  $("guess").textContent = "_ _ _ _"; $("verdict").textContent = "Ready. Run the attack on the current firmware."; $("verdict").className = "verdict";
+  $("guess").textContent = "_ _ _ _"; $("verdict").textContent = lv("ready"); $("verdict").className = "verdict";
   $("attackExplain").textContent = "Run the attack and the explanation appears here.";
   $("repOut").textContent = "";
 }
@@ -839,15 +854,15 @@ async function attack() {
   if (attackBusy) return null;
   attackBusy = true; stopReq = false; $("run").disabled = true; $("rep").disabled = true; $("stop").disabled = false; resetCharts();
   const N = tp.samples, est = tp.estimator;
-  $("verdict").textContent = `Measuring 10 candidates for each digit, ${N} tries each…`;
+  $("verdict").textContent = lv("meas")(N);
   log(`(Simulated attack in the browser. 40 candidates, ${N} tries each, ${T.ESTIMATORS[est].toLowerCase()}.)`, "c");
   let guess = "";
   const margins = [];
   for (let pos = 0; pos < T.PIN_LEN; pos++) {
-    $("cm" + pos).textContent = "measuring…";
+    $("cm" + pos).textContent = lv("measuring");
     const vals = [], bars = $("cb" + pos).querySelectorAll(".b");
     for (let d = 0; d < 10; d++) {
-      if (stopReq) { endAttack("Stopped."); return null; }
+      if (stopReq) { endAttack(lv("stopped")); return null; }
       const cand = (guess + d).padEnd(T.PIN_LEN, "0"), ev = T.evaluate(cand);
       const xs = Array.from({ length: N }, () => T.sample(mode, ev.k));
       const v = T.estimate(xs, est); vals.push(v);
@@ -859,7 +874,7 @@ async function attack() {
     const best = vals.indexOf(Math.max(...vals)), sorted = vals.slice().sort((a, b) => b - a);
     margins.push(sorted[0] - sorted[1]);
     bars[best].classList.add("win");
-    $("cm" + pos).textContent = `keeps ${best}, ${((sorted[0] - sorted[1]) / 1000).toFixed(2)} ms ahead of the next`;
+    $("cm" + pos).textContent = lv("keeps")(best, ((sorted[0] - sorted[1]) / 1000).toFixed(2));
     guess += best;
     $("guess").textContent = (guess + "____".slice(guess.length)).split("").join(" ");
     await sleep(reduced ? 50 : 250);
@@ -871,7 +886,7 @@ async function attack() {
     : mode === "hardened"
       ? `All the bars were about the same height, around ${ms(T.BASE_US + T.RESP_US)}. The "winner" in each chart was ahead by only ${avg.toFixed(2)} ms on average, and that is just noise. The guess ${guess} is random, so the lock said NO.`
       : `The attack picked a wrong digit somewhere. With these settings the noise beat the leak at least once. Try more repeats or less noise.`;
-  endAttack(res.ok ? `Found the PIN ${guess} with ${40 * N} requests. The lid opens.` : `The attack failed. It guessed ${guess} and the lock answered NO.`, res.ok);
+  endAttack(res.ok ? lv("found")(guess, 40 * N) : lv("failed")(guess), res.ok);
   return guess;
 }
 function endAttack(msg, ok) {
@@ -1061,8 +1076,8 @@ $("expBanBack").addEventListener("click", () => { $("expBan").hidden = true; });
 /* ======================================================================
    router
    ====================================================================== */
-const ROUTES = ["bench", "leak", "attack", "scale", "parts", "learn"];
-const NAMES = { bench: "Bench", leak: "The leak", attack: "Attack", scale: "Real scale", parts: "Parts", learn: "Learn" };
+const ROUTES = ["bench", "leak", "attack", "scale", "parts", "learn", "talk"];
+const NAMES = { bench: "Bench", leak: "The leak", attack: "Attack", scale: "Real scale", parts: "Parts", learn: "Learn", talk: "Presentation" };
 const WHY_NEXT = {
   bench: "Type PINs, push the lid against the servo and watch the red LED.",
   leak: "See why a wrong PIN answers faster than a nearly right one.",
@@ -1072,7 +1087,8 @@ const WHY_NEXT = {
   learn: "Go through the whole project chapter by chapter, with questions.",
 };
 $$(".view").forEach(sec => {
-  const i = ROUTES.indexOf(sec.dataset.view), prev = ROUTES[i - 1], next = ROUTES[i + 1];
+  const i = ROUTES.indexOf(sec.dataset.view), prev = ROUTES[i - 1], next = ROUTES[i + 1] === "talk" ? undefined : ROUTES[i + 1];
+  if (!sec.querySelector(".pager")) return;                                       // the talk has no pager
   sec.querySelector(".pager").innerHTML =
     (prev ? `<a class="prev" href="#/${prev}"><b>← ${NAMES[prev]}</b><span>${WHY_NEXT[prev]}</span></a>` : "") +
     (next ? `<a class="next${prev ? "" : " solo"}" href="#/${next}"><b>${NAMES[next]} →</b><span>${WHY_NEXT[next]}</span></a>` : "");
@@ -1083,12 +1099,14 @@ function route() {
   let v = parts[0];
   if (!ROUTES.includes(v)) { v = "bench"; history.replaceState(null, "", "#/bench"); }
   const changed = v !== view || firstRoute, from = view;
+  if (from === "talk" && v !== "talk") leaveTalk();                               // gives back the 3D host, keypad and charts
   view = v;
   if ($("expBan").dataset.view !== v) $("expBan").hidden = true;                 // the banner belongs to one view
   $$(".view").forEach(s => { s.hidden = s.dataset.view !== v; });
   $$(".views a").forEach(a => { if (a.dataset.route === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  const cur = document.querySelector(".views a[aria-current]"), nav = cur.parentElement;   // keep the active tab visible on phones
-  if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2;
+  const cur = document.querySelector(".views a[aria-current]");                  // keep the active tab visible on phones
+  if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.clientWidth / 2 + cur.offsetWidth / 2;
+  if (v === "talk") { document.title = "HackLock, " + NAMES.talk; enterTalk(parts.slice(1).join("/")); firstRoute = false; return; }
   const slot = document.querySelector(`#v-${v} .vslot`);
   if (slot && host.parentElement !== slot) slot.appendChild(host);
   document.title = (v === "bench" ? "" : NAMES[v] + ", ") + "HackLock 3D";
@@ -1104,6 +1122,22 @@ function route() {
   firstRoute = false;
 }
 window.addEventListener("hashchange", route);
+
+/* ---------- the talk (js/talk.js) reuses these, it never copies them ---------- */
+initTalk({
+  host, press, setMode, attack, invalidate, resetView,
+  setLiveLang(l) {                                     // the talk switches the borrowed widgets to its language
+    liveLang = LV[l] ? l : "en";
+    const card = $("pad").closest(".card");
+    card.querySelector(".lastT small").firstChild.nodeValue = lv("lastT");
+    card.querySelector(".lastR small").firstChild.nodeValue = lv("lastR");
+    if (!attackBusy) resetCharts();
+  },
+  getMode: () => mode,
+  onMode(fn) { modeHook = fn; },
+  keypadCard: () => $("pad").closest(".card"),
+  snapshot() { try { renderer.render(scene, camera); return renderer.domElement.toDataURL("image/png"); } catch (e) { return ""; } },
+});
 
 /* ---------- init ---------- */
 banner();

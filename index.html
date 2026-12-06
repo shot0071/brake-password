@@ -7,6 +7,7 @@
 <title>HackLock 3D</title>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="stylesheet" href="css/hacklock.css">
+<link rel="stylesheet" href="css/talk.css">
 </head>
 <body>
 
@@ -21,6 +22,7 @@
       <a href="#/parts" data-route="parts">Parts</a>
       <a href="#/learn" data-route="learn">Learn</a>
     </nav>
+    <a class="present" href="#/talk" title="Open the presentation (Slovak, English switch inside)">Present</a>
     <div class="seg fwseg" role="group" aria-label="Firmware version">
       <button data-fw="learning" aria-pressed="true">Learning</button>
       <button data-fw="hardened" aria-pressed="false">Hardened</button>
@@ -308,6 +310,16 @@ python attack.py --target serial:/dev/ttyUSB0:115200 recover --length 4 --mode v
       <div class="lview"><div class="vslot" data-slot="learn"></div><div class="lres"><span class="fig lastT">–<small>last response time <span class="tag sim">SIM</span></small></span><span class="fig lastR">–<small>last answer</small></span></div></div>
     </div>
     <nav class="pager" aria-label="Other views"></nav>
+  </div>
+</section>
+<!-- ============================== TALK ============================== -->
+<section class="view talkview" id="v-talk" data-view="talk" aria-label="HackLock presentation" tabindex="-1" hidden>
+  <div class="tstage"><div class="tdeck" id="talkDeck"></div></div>
+  <div class="tprog" aria-hidden="true"><i id="tkBar"></i></div>
+  <div class="tbar" role="toolbar" aria-label="Presentation controls">
+    <button class="tk" id="tkPrev" type="button">‹</button><span class="tkpos mono" id="tkPos"></span><button class="tk" id="tkNext" type="button">›</button>
+    <button class="tk" id="tkPath" type="button"></button><button class="tk" id="tkLang" type="button"></button>
+    <button class="tk" id="tkExit" type="button"></button>
   </div>
 </section>
 </main>
