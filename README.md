@@ -36,6 +36,7 @@ Project folders:
 ├── tools/
 │   ├── attack/              # timing measurement and PIN recovery tools
 │   ├── emulator/            # desktop emulator of the lock (no hardware needed)
+│   ├── show/                # live presentation dashboard that attacks the real board
 │   └── web3d/               # interactive 3D web viewer
 ├── wokwi/                   # Wokwi simulation files
 ├── docs/                    # usage, wiring, diagrams, notes
@@ -81,6 +82,22 @@ Opening `index.html` by double click does not work, because the browser blocks l
 The attack on the page is a simulation that runs in the browser. To attack the emulator or the real board, use the Python tools described in [docs/USAGE.md](docs/USAGE.md).
 
 You only need to rebuild the model after changing a file in `hardware/`. That needs OpenSCAD. See [tools/web3d/README.md](tools/web3d/README.md).
+
+---
+
+## Live demo on the real board
+
+`tools/show` is a page for the projector that runs the timing attack on the real board and fills in the code live. It has three tabs: **Machine reveal** (the attack, with a switch for the hardened mode), **Live keypad** (shows the response time of every guess typed on the keypad) and **Human vs machine** (counts how many guesses a person needs against the attack). It works offline and only needs `pyserial`.
+
+```bash
+cd tools/attack && pip install -r requirements.txt
+cd ../show
+python server.py --target serial:COM3:115200 --port 8001
+```
+
+Open <http://127.0.0.1:8001>. Close the Arduino Serial Monitor first, because only one program can use the serial port. The 3D viewer above is a simulation and needs no board. See [tools/show/README.md](tools/show/README.md) for the run order.
+
+On the keypad, `A` selects the weak mode, `B` the constant-time mode and `C` sets a new code.
 
 ---
 
