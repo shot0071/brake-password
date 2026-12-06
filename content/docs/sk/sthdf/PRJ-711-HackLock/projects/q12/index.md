@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "q12"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Q12 pre HackLock: životný cyklus produktu od marketingu po údržbu"
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["hacklock", "q12"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 17:43"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -133,7 +135,10 @@ fm_reserved2: ""
 
 <!-- SDLC_INSTANCE_ID: PRJ-711-HackLock -->
 
-# Q12-Tvelwe quadrants for starting our business 
+# Q12-Tvelwe quadrants for starting our business
+
+Q12 je rámec dvanástich oblastí, v ktorom sa na produkt pozeráme od marketingu až po údržbu. HackLock je školský projekt. Vývoj a údržba preto majú skutočný obsah, marketing a predaj len stručne hovoria, čo robíme a čo neriešime.
+
 - [Q12-Tvelwe quadrants for starting our business](./01.ProductServiceLifeCycle/index.md)
 
 ## Navigácia

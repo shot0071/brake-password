@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "projects"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Prehľad projektovej dokumentácie HackLock: 7Ds, Q12 a SDLC"
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["hacklock"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 17:43"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,15 +137,11 @@ fm_reserved2: ""
 
 # 🎓 Projekty – Dashboard
 
-V tejto sekcii nájdeš všetky projektové výstupy pre STHDF.
+Tu je projektová dokumentácia HackLocku, kódového zámku s ESP32 na ukážku časového útoku.
 
 ## 🔗 Navigácia
+- [7Ds – Manažérsky cyklus](./7ds/index.md): ciele, plány, rozhodnutia, doklady o práci a poučenia.
+- [Q12 – Hodnotová os](./q12/index.md): životný cyklus produktu od marketingu po údržbu, stručne.
+- [SDLC – Technická dokumentácia](./sdlc/index.md): požiadavky, návrh, kód, testy a údržba po etapách.
 
-- [7Ds – Manažérsky cyklus](./7ds/index.md)
-- [Q12 – Hodnotová os](./q12/index.md)
-- [SDLC – Technická dokumentácia](./sdlc/index.md)
-
----
-
-## ℹ️ Poznámka
-Tento súbor je súčasťou *defaultného template* a slúži ako vstupná brána pre projektovú dokumentáciu.
+Povinné sekcie kurzu sú v priečinku `students`. Kód, návod na zapojenie a merania sú v koreni repozitára.

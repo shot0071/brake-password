@@ -26,17 +26,19 @@ dao: "sthdf"
 title: "01.Processes"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Ako zámok navrhujeme a stavíme"
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["hacklock", "q12"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 17:43"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,9 +137,11 @@ fm_reserved2: ""
 
 # 01. Processes
 
-Zoznam procesov / postupov súvisiacich s touto oblasťou.
-
-- Proces A
-- Proces B
+1. Najprv sme si v `docs/scope.md` napísali rozsah, kritériá úspechu a riziká.
+2. Metódu sme overili na emulátore a až potom na doske. Samotest `tools/attack/selftest.py` prejde celý pokus na emulátore.
+3. Firmvér a nástroje na útok píše Nazar, krabičku navrhol Mykola, dokumentáciu, diagramy a 3D stránku robí Viktor.
+4. Zmeny idú cez vetvy. Vetva `main` nesie projekt bez šablóny kurzu a vetva `feature/template` pridáva šablónu a dokumentáciu.
+5. Merania robí `attack.py measure` a graf kreslí `plot.py`.
+6. Chyby nachádzame pri kontrole kódu. Tak sme zistili, že PIN dlhší ako 4 znaky otvoril zámok, a opravili sme to kontrolou dĺžky.
 
 [↩️ Späť](../index.md)

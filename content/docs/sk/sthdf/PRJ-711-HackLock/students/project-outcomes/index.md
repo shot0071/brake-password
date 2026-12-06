@@ -149,7 +149,7 @@ HackLock funguje na reálnej doske. Na slabom firmvéri zistíme PIN `1379` z č
 
 Čo ešte nie je hotové:
 - Kryt je navrhnutý v OpenSCAD, ale na fotke dosky ešte nie je.
-- Zelená LED a bzučiak nie sú osadené.
+- Bzučiak nie je osadený.
 - Režim s počítadlom taktov procesora a detektor človek proti automatu (ML, úroveň A) zatiaľ existujú len v pláne.
 - Zabezpečená verzia nebráni hrubej sile. Počet pokusov nie je obmedzený, takže všetkých 10 000 PIN sa dá vyskúšať.
 
@@ -214,7 +214,7 @@ Výstupy z plánu:
 | Obe verzie firmvéru v repozitári | hotovo |
 | Emulátor, merací nástroj, ukážkové dáta a grafy | hotovo |
 | Dokumentácia | README, USAGE, WIRING, diagramy a model EA sú hotové, 7Ds sa dopĺňa |
-| Ukážkové video | zatiaľ nie je v repozitári |
+| Ukážka na živo | na prezentácii, na doske a v 3D stránke |
 | Pitch (5 až 7 min) a finálna prezentácia (10 až 12 min) | v príprave |
 
 Nad rámec plánu pribudli živý dashboard pre projektor, interaktívna 3D stránka s kurzom, prepínanie režimov za chodu a zmena kódu na klávesnici.
