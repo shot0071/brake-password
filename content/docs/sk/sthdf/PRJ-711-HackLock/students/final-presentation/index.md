@@ -26,23 +26,25 @@ dao: "sthdf"
 title: "final presentation"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Záverečná prezentácia HackLocku na 10 až 12 minút: od kontroly PIN cez skutočné útoky po živú ukážku a opravu"
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
 
 # Nadradená kategória – môže doplniť používateľ
-category: ""
+category: "sthdf"
 
 # Typ dokumentu (guide, case, tutorial...) – používateľ (voliteľné)
 type: ""
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sthdf", "hacklock"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -71,10 +73,10 @@ locale: "sk"
 created: "2026-10-26 09:23"
 
 # Dátum poslednej úpravy – dopĺňa človek
-modified: "2026-10-26 09:23"
+modified: "2026-12-06 12:00"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,10 +137,14 @@ fm_reserved2: ""
 
 # 🎬 Final Presentation
 
+Záverečná prezentácia predmetu Systémové myslenie v IT (SMVIT). Ukážeme na nej celú verziu našej prezentácie z 3D stránky. Vysvetľujeme v nej všetko od začiatku, pretože publikum nemusí vedieť, čo sa v počítači deje pri kontrole PIN.
+
 ## 🔖 Stav projektu
-- Stručný update (čo funguje, čo nie)
+- HackLock funguje na reálnej doske. Na slabom režime zistíme PIN `1379` z času odpovede, na zabezpečenom útok zlyhá.
+- Podrobný stav je v [Project Outcomes](../project-outcomes/index.md).
 
 ## 🧩 Výstupy podľa SDLC / V-modelu
+Všetkých osem krokov V-modelu je rozpísaných v [Project Outcomes](../project-outcomes/index.md). V prezentácii ich neopakujeme, ukazujeme výsledok.
 1. Business požiadavky
 2. Top Level Architecture
 3. Solution Architecture
@@ -149,14 +155,40 @@ fm_reserved2: ""
 8. Operation
 
 ## 🏆 Finálny produkt
-- Čo tím reálne dodal
-- Ako to vyzerá (screenshoty, demo, repo link)
+- Zámok s ESP32, klávesnicou, servom a červenou LED. Režim prepíname klávesmi `A` a `B`, nový kód nastavíme klávesom `C`.
+- Nástroje na meranie a útok (`tools/attack`), emulátor, dashboard pre projektor (`tools/show`) a 3D stránka s kurzom a touto prezentáciou (`tools/web3d`).
+- Merania z reálnej dosky sú v `measurements/RESULTS.md`.
 
 ## 🧭 Porovnanie s Project Summary
-- Čo sme plánovali vs. čo sme naozaj dodali
+- Porovnanie plánu a výsledku je v [Project Outcomes](../project-outcomes/index.md). Úprimne v ňom uvádzame aj to, čo chýba: obmedzenie počtu pokusov a zámerne zväčšený únik.
 
 ## ⏱️ Časovanie
-- 10–12 minút prezentácia + Q&A
+Cesta „Celá prezentácia" má 15 slajdov a plán asi 11 minút, potom otázky. Najviac času dostane živá ukážka na slajdoch 10 a 11.
+
+| # | Slajd | Čas |
+|---:|---|---:|
+| 1 | HackLock: čo to je, predmet a tím | 0:30 |
+| 2 | Čo vám ukážeme | 0:20 |
+| 3 | Dva pokusy. Dvakrát NIE. | 0:45 |
+| 4 | Kde sa PIN vlastne kontroluje? | 0:50 |
+| 5 | Porovnanie bajt po bajte | 1:05 |
+| 6 | Oprava: vždy všetky štyri bajty | 0:50 |
+| 7 | Stalo sa to aj mimo školy | 0:55 |
+| 8 | Rovnaká rodina, iné miesto | 0:35 |
+| 9 | Toto je HackLock | 0:30 |
+| 10 | Vyskúšajte si to (živá klávesnica) | 1:00 |
+| 11 | 40 pokusov namiesto 10 000 (útok na slabý režim, potom B a útok znova) | 1:30 |
+| 12 | Namerané na skutočnej doske | 0:40 |
+| 13 | Čo náš zámok nezvládne | 0:40 |
+| 14 | Kto sme a čo ďalej | 0:35 |
+| 15 | Zdroje | 0:10 |
+| | **Spolu** | **10:55** |
+
+## Ako otvoriť prezentáciu
+- Z koreňa repozitára: `python3 -m http.server -d tools/web3d/site 8000`, potom `http://localhost:8000/#/talk`.
+- Šípky alebo medzerník posúvajú, `P` prepína pitch a celú prezentáciu. Celú obrazovku zapne kláves F11 v prehliadači. Tlačidlom EN prepnete do angličtiny.
+- PDF vznikne cez Tlačiť v prehliadači, jeden slajd na stranu.
+- Živá ukážka so skutočnou doskou: `cd tools/show` a `python server.py --target serial:COM3:115200 --port 8001`.
 
 ## Navigácia
 - [↩️ Späť](../index.md)

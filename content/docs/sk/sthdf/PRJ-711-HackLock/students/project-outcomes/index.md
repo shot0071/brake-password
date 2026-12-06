@@ -23,26 +23,28 @@ guid: "d50badaf-ced3-4075-865b-e304399890b4"
 dao: "sthdf"
 
 # Názov zápisu – dopĺňa používateľ
-title: "project outcomes"
+title: "Project Outcomes"
 
 # Krátky popis – dopĺňa používateľ (voliteľné)
-description: "{{DESCRIPTION}}"
+description: "Čo tím HackLock reálne dodal: stav, výstupy podľa V-modelu a porovnanie s plánom"
 
 
 # 👥 AUTHORSHIP ------------------------------------------------------
 
 # Hlavný autor – z globálneho configu
-author: "Roman Kazicka"
+author: "Viktor Hutsuliak"
 
 # Zoznam autorov – generuje skript
 authors:
-  - "Roman Kazicka"
+  - "Viktor Hutsuliak"
+  - "Nazar Bohach"
+  - "Mykola Malesh"
 
 
 # 🗂 CLASSIFICATION ---------------------------------------------------
 
 # Nadradená kategória – môže doplniť používateľ
-category: ""
+category: "sthdf"
 
 # Typ dokumentu (guide, case, tutorial...) – používateľ (voliteľné)
 type: ""
@@ -56,7 +58,7 @@ priority: ""
 #   - účel: tutorial, guide, pattern, case-study
 #   - téma: git, backup, ai, communication
 #   - úroveň: beginner, intermediate, advanced
-tags: []
+tags: ["sthdf", "hacklock"]
 
 
 # 🌍 LOCALIZATION -----------------------------------------------------
@@ -74,7 +76,7 @@ created: "2026-10-26 09:23"
 modified: "2026-10-26 09:23"
 
 # Stav dokumentu – default "backlog"
-status: "backlog"
+status: "in-progress"
 
 # Viditeľnosť – default "public"
 privacy: "public"
@@ -83,7 +85,7 @@ privacy: "public"
 # ⚖ INTELLECTUAL PROPERTY -------------------------------------------
 
 # Držiteľ práv k obsahu – dopĺňa skript
-rights_holder_content: "Roman Kazicka"
+rights_holder_content: "HackLock team"
 
 # Systémový vlastník práv
 rights_holder_system: "CAA / KNIFE / LetItGrow"
@@ -95,7 +97,7 @@ license: "CC-BY-NC-SA-4.0"
 disclaimer: "Use at your own risk. Methods provided as-is; participation is voluntary and context-aware."
 
 # Copyright
-copyright: "© 2025 Roman Kazicka"
+copyright: "© 2026 HackLock team"
 
 
 # 🔗 ORIGIN / PROVENANCE ---------------------------------------------
@@ -135,27 +137,87 @@ fm_reserved2: ""
 
 # 📦 Project Outcomes
 
+Repozitár projektu: [github.com/shot0071/brake-password](https://github.com/shot0071/brake-password)
+
 ## 🔖 Stav projektu
-- Stručný update (čo funguje, čo nie)
+HackLock funguje na reálnej doske. Na slabom firmvéri zistíme PIN `1379` z času odpovede, jednu cifru po druhej. Na zabezpečenom firmvéri trvá odpoveď pri každom pokuse rovnako dlho, takže útok nič nezíska.
+
+Čo funguje:
+- Klávesnica 4x4, servo SG90 zdvihne veko a červená LED sa rozsvieti pri zlom PIN.
+- Obe verzie kontroly PIN sú v jednom programe. Za chodu ich prepíname klávesom `A` (slabá) a `B` (zabezpečená). Klávesom `C` nastavíme nový kód.
+- Skripty na meranie a útok, emulátor, živý dashboard pre projektor a interaktívna 3D stránka.
+
+Čo ešte nie je hotové:
+- Kryt je navrhnutý v OpenSCAD, ale na fotke dosky ešte nie je.
+- Zelená LED a bzučiak nie sú osadené.
+- Režim s počítadlom taktov procesora a detektor človek proti automatu (ML, úroveň A) zatiaľ existujú len v pláne.
+- Zabezpečená verzia nebráni hrubej sile. Počet pokusov nie je obmedzený, takže všetkých 10 000 PIN sa dá vyskúšať.
 
 ## 🧩 Výstupy podľa SDLC / V-modelu
-1. Business požiadavky
-2. Top Level Architecture
-3. Solution Architecture
-4. Analysis
-5. Design
-6. Implementation
-7. Verification & Testing
-8. Operation
+1. **Business požiadavky.** Vzdelávací zámok, na ktorom si študent odmeria a opraví časový postranný kanál. Požiadavky R1 až R8 sú v diagrame požiadaviek, rozsah projektu je v `docs/scope.md`.
+2. **Top Level Architecture.** Notebook s Pythonom a ESP32 spojené cez USB sériovú linku. Diagram komponentov je v `projects/sdlc/03-Design`.
+3. **Solution Architecture.** ESP32 DevKit, klávesnica, servo na GPIO 18, červená LED na GPIO 21 a kryt. Diagram nasadenia a diagram tried firmvéru sú tiež v `03-Design`.
+4. **Analysis.** Namerali sme medián času odpovede pre 0 až 4 správne cifry (20 vzoriek na kandidáta). Rozbor je v `measurements/RESULTS.md`.
+5. **Design.** Parametrický kryt v OpenSCAD (175 × 105 × 80 mm, servo na osi pántu), model v Enterprise Architect a zapojenie v `docs/WIRING.md`.
+6. **Implementation.** Firmvér `firmware/hacklock/hacklock.ino`, nástroje `tools/attack`, emulátor `tools/emulator`, dashboard `tools/show` a 3D stránka `tools/web3d`.
+7. **Verification & Testing.** Samotest na emulátore a merania na reálnej doske. Výsledky sú nižšie.
+8. **Operation.** Postup od nahratia firmvéru po útok je v `docs/USAGE.md`. Na prezentáciu slúži dashboard `tools/show`.
 
 ## 🏆 Finálny produkt
-- Čo tím reálne dodal
-- Ako to vyzerá (screenshoty, demo, repo link)
+
+![Zámok zapojený na nepájivom poli](../../projects/sdlc/04-Implementation/img/breadboard.jpg)
+
+Zámok zapojený na nepájivom poli: ESP32, klávesnica, servo a červená LED.
+
+### Meranie na reálnej doske
+Medián času odpovede v mikrosekundách podľa počtu správnych cifier na začiatku:
+
+| správne cifry | slabý firmvér | zabezpečený firmvér |
+|---:|---:|---:|
+| 0 | 2 921 | 10 788 |
+| 1 | 4 066 | 10 793 |
+| 2 | 5 928 | 10 377 |
+| 3 | 7 062 | 10 345 |
+| 4 (celý PIN) | 39 189 | 38 888 |
+
+Slabý firmvér rastie po schodoch, približne o 1,1 až 1,9 ms na každú správnu cifru. Zabezpečený je pri 0 až 3 cifrách rovný. Skok pri štyroch cifrách je rovnaký pri oboch a pravdepodobne ho spôsobuje otvorenie zámku (servo, LED), nie porovnávanie PIN.
+
+![Čas odpovede podľa počtu správnych cifier](../../projects/sdlc/05-Testing/img/board-leak.png)
+
+Skript `attack.py recover` našiel na slabom firmvéri PIN `1379` a overil ho príkazom `TRY 1379`. V ukážke s reálnou doskou útok na zabezpečený režim PIN nenašiel.
+
+### Interaktívna 3D stránka
+Stránka v `tools/web3d` ukazuje krabičku v 3D, na klávesnici sa dá zadať PIN, servo otvorí veko a simulovaný útok sa dá spustiť na oboch firmvéroch. Má aj kurz s kapitolami a otázkami. Časy a fyzika na nej sú simulácia a je to na stránke vyznačené.
+
+![3D stránka HackLock](img/web-viewer.png)
+
+Spustenie: `python3 -m http.server -d tools/web3d/site 8000` a potom `http://localhost:8000`.
+
+### Čestná poznámka
+Slabý firmvér po každej správnej cifre zámerne počká 1,5 ms (`LEAK_US`). Skutočný rozdiel pri skorom ukončení porovnania je na ESP32 rádovo desiatky nanosekúnd, čo je hlboko pod šumom USB. Bez tohto predĺženia by sa útok cez USB nedal ukázať.
 
 ## 🧭 Porovnanie s Project Summary
-- Čo sme plánovali vs. čo sme naozaj dodali
+Kritériá úspechu z `docs/scope.md`:
 
----
+| Kritérium | Stav | Dôkaz |
+|---|---|---|
+| Rozdiel času medzi správnou a nesprávnou cifrou je merateľný a opakovateľný | splnené | tabuľka vyššie |
+| Nástroj nájde 4-ciferný PIN oveľa rýchlejšie ako hrubá sila | splnené | najviac 40 meraní namiesto 10 000 PIN, `recover` našiel `1379` |
+| Na zabezpečenom firmvéri rozdiel zmizne a nástroj zlyhá | splnené | zabezpečené časy sú rovné, útok PIN nenašiel |
+| Cudzí človek postaví zámok len z repozitára | čiastočne | README, `USAGE.md` a `WIRING.md` existujú, ešte to nikto mimo tímu nevyskúšal |
+
+Výstupy z plánu:
+
+| Výstup | Stav |
+|---|---|
+| Funkčný hardvér | beží na doske, kryt čaká |
+| Obe verzie firmvéru v repozitári | hotovo |
+| Emulátor, merací nástroj, ukážkové dáta a grafy | hotovo |
+| Dokumentácia | README, USAGE, WIRING, diagramy a model EA sú hotové, 7Ds sa dopĺňa |
+| Ukážkové video | zatiaľ nie je v repozitári |
+| Pitch (5 až 7 min) a finálna prezentácia (10 až 12 min) | v príprave |
+
+Nad rámec plánu pribudli živý dashboard pre projektor, interaktívna 3D stránka s kurzom, prepínanie režimov za chodu a zmena kódu na klávesnici.
 
 ## Navigácia
 - [↩️ Späť](../index.md)
