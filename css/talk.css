@@ -35,6 +35,7 @@ body.talking .topbar, body.talking footer.foot { display: none }
 .tlogo { grid-row: span 2; width: calc(var(--u) * 150); height: calc(var(--u) * 150) }
 .k-title .tt.big { font-size: calc(var(--u) * 96); align-self: end }
 .tsub { font: 400 calc(var(--u) * 30)/1.4 var(--sans); color: #cfd8e1; align-self: start; max-width: calc(var(--u) * 1000) }
+.tteaser { grid-column: 1 / -1; margin-top: calc(var(--u) * 18) !important; font: 600 calc(var(--u) * 27)/1.4 var(--sans); color: #e9b759; border-left: 3px solid #e9b759; padding-left: calc(var(--u) * 18) }
 .tcourse { grid-column: 1 / -1; margin-top: calc(var(--u) * 36) !important; font: 500 calc(var(--u) * 23)/1.4 var(--sans); color: var(--mute) }
 .tteam { grid-column: 1 / -1; list-style: none; margin: 0; padding: calc(var(--u) * 22) 0 0; border-top: 1px solid var(--edge); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 30) }
 .tteam li { display: grid; gap: calc(var(--u) * 4) }
