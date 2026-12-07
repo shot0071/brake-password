@@ -60,8 +60,8 @@ without restarting the server.
 3. On the **Machine reveal** tab, leave "Hardened mode" OFF and click
    **Reveal the Code**: the tiles fill in, the slowest tile per row lights
    up, the 4-digit display fills in live, the staircase chart climbs, and it
-   ends on a big **CODE FOUND** — the board itself opens the servo and
-   lights the green LED on the final correct try.
+   ends on a big **CODE FOUND** — the board itself opens the lid with the
+   servo on the final correct try.
 4. Switch **Hardened mode** ON and click **Reveal the Code** again (same
    button sends the mode switch to the board first): this time the bars stay
    flat with no clear winner, and it ends on **CODE NOT FOUND**, explained as
