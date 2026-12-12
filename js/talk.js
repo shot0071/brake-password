@@ -70,6 +70,46 @@ B.title = {
   },
 };
 
+/* business slides: who it is for, why, how it reaches classrooms (our own line icons) */
+const ICON = {
+  school: `<path d="M8 54V28l24-14 24 14v26"/><path d="M4 54h56"/><path d="M26 54V40h12v14"/><path d="M32 14V4l10 4-10 4"/><rect x="14" y="32" width="7" height="7"/><rect x="43" y="32" width="7" height="7"/>`,
+  uni: `<path d="M4 24l28-12 28 12-28 12z"/><path d="M16 30v14c0 5 8 9 16 9s16-4 16-9V30"/><path d="M58 25v18"/><circle cx="58" cy="46" r="2.5"/>`,
+  self: `<circle cx="32" cy="15" r="8"/><path d="M14 44c2-11 9-17 18-17s16 6 18 17"/><rect x="18" y="38" width="28" height="16" rx="2"/><path d="M12 56h40"/>`,
+  biz: `<rect x="6" y="20" width="52" height="34" rx="4"/><path d="M24 20v-6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6"/><path d="M6 34h52"/><path d="M28 34v5h8v-5"/>`,
+  code: `<path d="M22 18L8 32l14 14"/><path d="M42 18l14 14-14 14"/><path d="M36 12l-8 40"/>`,
+  box: `<path d="M8 20l24-12 24 12v26L32 58 8 46z"/><path d="M8 20l24 12 24-12"/><path d="M32 32v26"/><path d="M20 14l24 12"/>`,
+  people: `<circle cx="20" cy="18" r="7"/><circle cx="44" cy="18" r="7"/><path d="M6 50c1-10 7-16 14-16s13 6 14 16"/><path d="M30 50c1-10 7-16 14-16s13 6 14 16"/>`,
+};
+const icon = k => `<svg class="bicon" viewBox="0 0 64 64" aria-hidden="true">${ICON[k]}</svg>`;
+
+B.audience = {
+  html(t) {
+    return `<h2 class="tt">${t.title}</h2>
+      <p class="blead">${t.lead}</p>
+      <div class="segs">${t.segs.map(([k, h, p, tag], i) => `<div class="seg" data-from="${i}">${icon(k)}<b>${h}</b><p>${p}</p><span class="btag">${tag}</span></div>`).join("")}</div>`;
+  },
+};
+
+B.value = {
+  html(t) {
+    return `<h2 class="tt">${t.title}</h2>
+      <div class="vcols">
+        <div class="vcol now"><p class="lk">${t.nowK}</p><ul>${t.now.map(x => `<li>${x}</li>`).join("")}</ul></div>
+        <div class="vcol new" data-from="1"><p class="lk">${t.newK}</p><ul>${t.new.map(x => `<li>${x}</li>`).join("")}</ul></div>
+      </div>
+      <div class="lesson" data-from="2"><p class="lk">${t.lessonK}</p>
+        <ol>${t.lesson.map(([h, m]) => `<li><b>${h}</b><span class="mono">${m}</span></li>`).join("")}</ol></div>`;
+  },
+};
+
+B.model = {
+  html(t) {
+    return `<h2 class="tt">${t.title}</h2>
+      <div class="tiers">${t.tiers.map(([k, h, price, p], i) => `<div class="tier" data-from="${i}">${icon(k)}<b>${h}</b><span class="price">${price}</span><p>${p}</p></div>`).join("")}</div>
+      <div class="bnext" data-from="3"><p class="lk">${t.nextK}</p><ul>${t.next.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  },
+};
+
 B.agenda = {
   html(t) {
     return `<h2 class="tt">${t.title}</h2>
@@ -321,7 +361,7 @@ B.sources = {
    build, render, navigate
    ====================================================================== */
 // slides whose content block is centred in the space under the title (the rest fill it or pin their parts)
-const BALANCED = new Set(["agenda", "hook", "loop", "fix", "family", "attack", "measured", "limits", "team", "sources"]);
+const BALANCED = new Set(["audience", "value", "model", "agenda", "hook", "loop", "fix", "family", "attack", "measured", "limits", "team", "sources"]);
 function build() {
   restoreAll();
   const d = deck(), t = L();

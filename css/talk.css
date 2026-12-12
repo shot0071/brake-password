@@ -312,3 +312,30 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var
   .brand span { display: none }
   .present { padding: 7px 11px; font-size: 14px }
 }
+
+/* ---------- business slides ---------- */
+.blead { margin: 0; font: 500 calc(var(--u) * 27)/1.35 var(--sans); color: var(--cyan) }
+.bicon { width: calc(var(--u) * 64); height: calc(var(--u) * 64); fill: none; stroke: var(--cyan); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+.segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 28) }
+.seg, .tier { display: flex; flex-direction: column; gap: calc(var(--u) * 14); background: var(--panel); border: calc(var(--u) * 2) solid #263241; border-radius: calc(var(--u) * 18); padding: calc(var(--u) * 30) calc(var(--u) * 28) }
+.seg b, .tier b { font: 700 calc(var(--u) * 28.9)/1.2 var(--sans) }
+.seg p, .tier p { margin: 0; font: 400 calc(var(--u) * 21.2)/1.45 var(--sans); color: #cfd8e1; flex: 1 }
+.btag { font: 500 calc(var(--u) * 17.8) var(--mono); color: var(--mute) }
+.vcols { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 60) }
+.vcol ul, .bnext ul { list-style: none; margin: calc(var(--u) * 14) 0 0; padding: 0; display: grid; gap: calc(var(--u) * 16) }
+.vcol li { position: relative; padding-left: calc(var(--u) * 42); font: 400 calc(var(--u) * 23.8)/1.4 var(--sans) }
+.vcol li::before { position: absolute; left: 0; top: 0; font: 700 calc(var(--u) * 26) var(--sans) }
+.vcol.now li { color: #cfd8e1 } .vcol.now li::before { content: "✕"; color: #ff7a7a }
+.vcol.new li::before { content: "✓"; color: #62d595 }
+.vcol .lk, .lesson .lk, .bnext .lk { margin: 0; font: 700 calc(var(--u) * 28.9)/1.25 var(--sans) }
+.vcol.now .lk { color: var(--mute) }
+.lesson ol { list-style: none; margin: calc(var(--u) * 16) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 16); counter-reset: step }
+.lesson li { counter-increment: step; display: flex; align-items: baseline; gap: calc(var(--u) * 12); background: #00d4f514; border: calc(var(--u) * 2) solid #00d4f540; border-radius: calc(var(--u) * 14); padding: calc(var(--u) * 16) calc(var(--u) * 20) }
+.lesson li::before { content: counter(step); font: 700 calc(var(--u) * 30) var(--mono); color: var(--cyan) }
+.lesson b { font: 700 calc(var(--u) * 25) var(--sans) } .lesson span { margin-left: auto; font-size: calc(var(--u) * 18.7); color: var(--mute) }
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 34) }
+.tier .price { font: 600 calc(var(--u) * 22.1) var(--mono); color: #e9b759 }
+.bnext ul { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 14) }
+.bnext li { font: 500 calc(var(--u) * 21.2) var(--sans); color: #cfd8e1; border: calc(var(--u) * 2) solid #3a4656; border-radius: calc(var(--u) * 30); padding: calc(var(--u) * 8) calc(var(--u) * 20) }
+.k-audience, .k-value, .k-model { gap: calc(var(--u) * 34) }
+.talkview.tall :is(.segs, .vcols, .tiers, .lesson ol) { grid-template-columns: 1fr }
