@@ -7,6 +7,9 @@
 
 export const SLIDES = [
   { key: "title",    pitch: true,  steps: 1 },
+  { key: "audience", pitch: true,  steps: 4 },
+  { key: "value",    pitch: true,  steps: 3 },
+  { key: "model",    pitch: true,  steps: 4 },
   { key: "agenda",   pitch: false, steps: 1 },
   { key: "hook",     pitch: true,  steps: 3 },
   { key: "zoom",     pitch: true,  steps: 4 },
@@ -69,6 +72,35 @@ export const TALK = {
       teaser: "Rovnakú chybu mal v roku 2007 Xbox 360 a v roku 2009 knižnica Google Keyczar.",
       course: "Systémové myslenie v IT (SMVIT), FIIT STU, 2026/27",
       roles: ["firmvér a bezpečnosť", "výroba a krabička", "dokumentácia, 7Ds, diagramy a 3D stránka"],
+    },
+    audience: {
+      title: "Pre koho je HackLock",
+      lead: "Kyberbezpečnosť, ktorú si môžete chytiť do rúk.",
+      segs: [
+        ["school", "Stredné školy", "Hodina informatiky alebo krúžok. Žiaci na vlastné oči uvidia, že aj jeden riadok kódu môže prezradiť heslo.", "informatika · krúžky"],
+        ["uni", "Univerzity", "Cvičenie z bezpečnosti a vstavaných systémov: meranie, útok, oprava a porovnanie nameraných dát.", "bezpečnosť · embedded"],
+        ["self", "Samoukovia a komunity", "Kto sa chce do kyberbezpečnosti dostať legálne. Útočí sa iba na vlastné zariadenie.", "FabLab · hackerspace · kurzy"],
+        ["biz", "Firmy", "Krátke školenie pre vývojárov: prečo porovnanie hesla musí trvať vždy rovnako dlho.", "školenia vývojárov"],
+      ],
+    },
+    value: {
+      title: "Prečo HackLock",
+      nowK: "Dnes",
+      now: ["Bezpečnosť sa učí najmä z prezentácií a teórie.", "Skúšať útoky na cudzích systémoch je nelegálne a laboratóriá sú drahé.", "Časový únik je neviditeľný, nikto ho nevidí na vlastné oči."],
+      newK: "S HackLockom",
+      new: ["Útok aj opravu vidíte naživo za pár minút.", "Diely na súpravu stoja podľa nášho rozpočtu asi 25 až 30&nbsp;€.", "Bezpečné a legálne: útočíte iba na vlastný zámok.", "Kód, návody a emulátor sú otvorené, dá sa začať aj bez dosky."],
+      lessonK: "Návrh vyučovacej hodiny (45 min)",
+      lesson: [["Zostav", "10 min"], ["Zmeraj", "10 min"], ["Prelom", "10 min"], ["Oprav", "15 min"]],
+    },
+    model: {
+      title: "Ako sa HackLock dostane do tried",
+      tiers: [
+        ["code", "Otvorený projekt", "zadarmo", "Firmvér, útok, emulátor, 3D výklad a návody na GitHube. Učiteľ môže začať aj bez dosky."],
+        ["box", "Súprava", "diely asi 25 – 30&nbsp;€", "ESP32, klávesnica, servo, LED, krabička z 3D tlačiarne a výklad. Pre FabLab alebo školskú dielňu."],
+        ["people", "Workshop", "pre triedu alebo firmu", "Prídeme, spolu zostavíme zámok, prelomíme ho a opravíme."],
+      ],
+      nextK: "Ďalšie lekcie (plán)",
+      next: ["limit pokusov proti hrubej sile", "únik cez spotrebu prúdu", "bezpečné uloženie PIN"],
     },
     agenda: {
       title: "Čo vám ukážeme",
@@ -197,6 +229,35 @@ export const TALK = {
       teaser: "The Xbox 360 had the same bug in 2007, and Google's Keyczar library in 2009.",
       course: "Systémové myslenie v IT (SMVIT, Systems thinking in IT), FIIT STU, 2026/27",
       roles: ["firmware and security", "fabrication and the enclosure", "documentation, 7Ds, diagrams and the 3D viewer"],
+    },
+    audience: {
+      title: "Who HackLock is for",
+      lead: "Cybersecurity you can hold in your hands.",
+      segs: [
+        ["school", "Secondary schools", "A computer science lesson or club. Students see with their own eyes that one line of code can give away a password.", "computer science · clubs"],
+        ["uni", "Universities", "A security or embedded systems lab: measure, attack, fix and compare the measured data.", "security · embedded"],
+        ["self", "Self-learners and communities", "Anyone who wants to get into cybersecurity legally. You only attack your own device.", "FabLab · hackerspace · courses"],
+        ["biz", "Companies", "A short training for developers: why a password check must always take the same time.", "developer training"],
+      ],
+    },
+    value: {
+      title: "Why HackLock",
+      nowK: "Today",
+      now: ["Security is taught mostly from slides and theory.", "Trying attacks on other people's systems is illegal, and labs are expensive.", "A timing leak is invisible, nobody sees it with their own eyes."],
+      newK: "With HackLock",
+      new: ["You see the attack and the fix live in a few minutes.", "By our budget the parts for one kit cost about 25 to 30&nbsp;EUR.", "Safe and legal: you only attack your own lock.", "Code, guides and the emulator are open, you can start without a board."],
+      lessonK: "Proposed lesson (45 min)",
+      lesson: [["Build", "10 min"], ["Measure", "10 min"], ["Break", "10 min"], ["Fix", "15 min"]],
+    },
+    model: {
+      title: "How HackLock gets into classrooms",
+      tiers: [
+        ["code", "Open project", "free", "Firmware, attack, emulator, 3D explanation and guides on GitHub. A teacher can start without a board."],
+        ["box", "Kit", "parts about 25 – 30&nbsp;EUR", "ESP32, keypad, servo, LEDs, a 3D printed enclosure and the explanation. For a FabLab or a school workshop."],
+        ["people", "Workshop", "for a class or a company", "We come, build the lock together, break it and fix it."],
+      ],
+      nextK: "Next lessons (plan)",
+      next: ["an attempt limit against brute force", "a leak through power consumption", "storing the PIN safely"],
     },
     agenda: {
       title: "What we will show you",
